@@ -1,0 +1,90 @@
+/**
+ * Shared Design Tokens & Corporate Brand Header
+ * E-PKB Digital Recruitment Portal — PT Astra International Tbk (DSO)
+ */
+
+:root {
+  --blue: #0754c7;
+  --navy: #10254b;
+  --line: #dce5f0;
+  --surface: #ffffff;
+  --surface-subtle: #f1f6fd;
+  --bg-page: #edf3fa;
+  --text-primary: #152746;
+  --text-muted: #52617a;
+  --daihatsu-red: #d71920;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* =========================================================================
+   CORPORATE STICKY HEADER (ASTRA INTERNATIONAL — DAIHATSU DSO)
+   ========================================================================= */
+
+header {
+  padding: 0;
+  background: var(--surface);
+  color: var(--navy);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+header small {
+  color: var(--text-muted) !important;
+}
+
+.topbar {
+  max-width: 1440px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 18px 28px;
+}
+
+.brand {
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1.1;
+  color: #124a96;
+}
+
+.brand small {
+  display: block;
+  font-weight: 500;
+  font-size: 11px;
+}
+
+.daihatsu {
+  color: var(--daihatsu-red);
+  border-left: 1px solid #ccd6e4;
+  padding-left: 22px;
+}
+
+.product {
+  border-left: 1px solid #ccd6e4;
+  padding-left: 22px;
+}
+
+.product h1 {
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--navy);
+}
+
+.product small {
+  font-size: 12px;
+}

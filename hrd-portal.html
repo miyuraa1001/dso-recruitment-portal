@@ -6,55 +6,15 @@
   <meta name="referrer" content="no-referrer">
   <title>E-PKB DSO | Portal Admin HRD</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+
+  <!-- Vendor & Stylesheets -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <style>
-    :root { --blue: #0754c7; --navy: #10254b; --line: #dce5f0; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #edf3fa; font-family: Inter, system-ui, -apple-system, sans-serif; color: #152746; min-height: 100vh; display: flex; flex-direction: column; }
-    header { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
-    .topbar { max-width: 1440px; margin: auto; display: flex; align-items: center; gap: 22px; padding: 16px 28px; flex-wrap: wrap; }
-    .brand { font-weight: 800; font-size: 19px; line-height: 1.1; color: #124a96; }
-    .brand small { display: block; font-weight: 500; font-size: 11px; color: #52617a; }
-    .daihatsu { color: #d71920; border-left: 1px solid #ccd6e4; padding-left: 22px; }
-    .product { border-left: 1px solid #ccd6e4; padding-left: 22px; }
-    .product h1 { font-size: 20px; font-weight: 700; margin: 0; color: var(--navy); }
-    .product small { font-size: 12px; color: #52617a; }
-    .portal-badge { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-    .badge-pill { font-size: 12px; font-weight: 600; color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; padding: 7px 12px; border-radius: 6px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: filter .15s, opacity .15s; border: 1px solid transparent; }
-    .btn:hover:not(:disabled) { filter: brightness(.95); }
-    .btn:disabled { opacity: .5; cursor: not-allowed; }
-    .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
-    .btn-danger { background: #d71920; color: #fff; border-color: #d71920; }
-    .btn-secondary { background: #fff; color: var(--navy); border-color: #c7d3e3; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
-    .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 24px #1b43700d; }
-    .input { width: 100%; border: 1px solid #c7d3e3; border-radius: 7px; padding: 9px 11px; font-size: 13px; color: #172943; background: #fff; }
-    .input:focus { outline: 2px solid #8db9ff; outline-offset: 1px; }
-    .tab-btn { padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; color: #405474; background: transparent; border: 1px solid transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .tab-btn:hover { background: #f1f6fd; }
-    .tab-btn.active { background: var(--blue); color: #fff; }
-    .tab-count { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: rgba(16,37,75,.08); }
-    .tab-btn.active .tab-count { background: rgba(255,255,255,.22); color: #fff; }
-    .status-badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-    .st-baru { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-    .st-revisi { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-    .st-siap { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-    .st-unduh { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(16,37,75,.48); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-    .modal-bg[hidden] { display: none !important; }
-    @media (max-width: 768px) {
-      .topbar { padding: 12px 16px; gap: 12px; }
-      .brand { font-size: 14px; }
-      .daihatsu, .product { padding-left: 12px; }
-      .product small { display: none; }
-    }
-  </style>
+  <link rel="stylesheet" href="/src/styles/tokens.css">
+  <link rel="stylesheet" href="/src/styles/hrd-portal.css">
 </head>
 <body>
-
-  <!-- HEADER -->
+  <!-- Corporate Header -->
   <header>
     <div class="topbar">
       <div class="brand">ASTRA<small>International</small></div>
@@ -65,17 +25,19 @@
       </div>
       <div class="portal-badge">
         <span class="badge-pill">Admin HRD</span>
-        <button id="btnLogout" class="btn btn-secondary btn-sm" hidden>Keluar</button>
+        <button id="btnLogout" type="button" class="btn btn-secondary btn-sm" hidden>Keluar</button>
       </div>
     </div>
   </header>
 
-  <!-- LOGIN VIEW -->
+  <!-- Login Screen -->
   <main id="loginView" class="flex-1 flex items-center justify-center p-5">
     <div class="card w-full max-w-md p-7">
       <div class="mb-5 pb-4 border-b border-slate-200">
         <h2 class="text-xl font-bold text-[#10254b] m-0">Login Admin HRD</h2>
-        <p class="text-xs text-slate-500 mt-1">Masukkan PIN / Password HRD untuk mengakses data kandidat, menerbitkan link revisi, dan mengunduh paket `.ZIP`.</p>
+        <p class="text-xs text-slate-500 mt-1">
+          Masukkan PIN / Password HRD untuk mengakses data kandidat, menerbitkan link revisi, dan mengunduh paket <code>.ZIP</code>.
+        </p>
       </div>
       <form id="loginForm" class="space-y-4">
         <div>
@@ -88,32 +50,45 @@
     </div>
   </main>
 
-  <!-- DASHBOARD VIEW -->
+  <!-- Main Dashboard -->
   <main id="dashboardView" class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-7 py-6 space-y-5" hidden>
-
-    <!-- TOP ACTION & SUMMARY BAR -->
+    <!-- Toolbar, Status Tabs & Filters -->
     <div class="card p-5">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
           <h2 class="text-xl font-bold text-[#10254b] m-0">Dashboard Monitoring Pelamar</h2>
-          <p class="text-xs text-slate-500 mt-1">Verifikasi berkas kandidat, terbitkan tautan revisi 24 jam, lengkapi data kepegawaian (opsional), dan unduh paket `.ZIP`.</p>
+          <p class="text-xs text-slate-500 mt-1">
+            Verifikasi berkas kandidat, terbitkan tautan revisi 24 jam, lengkapi data kepegawaian (opsional), dan unduh paket <code>.ZIP</code>.
+          </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button id="btnRefresh" class="btn btn-secondary">↻ Refresh Data</button>
-          <button id="btnBulkZip" class="btn btn-danger" disabled>⬇ Bulk Download .ZIP (<span id="selectedCount">0</span>)</button>
+          <button id="btnRefresh" type="button" class="btn btn-secondary">↻ Refresh Data</button>
+          <button id="btnBulkZip" type="button" class="btn btn-danger" disabled>
+            ⬇ Bulk Download .ZIP (<span id="selectedCount">0</span>)
+          </button>
         </div>
       </div>
 
-      <!-- STATUS TABS -->
+      <!-- Status Tabs -->
       <div class="flex flex-wrap items-center gap-1.5 pt-4 pb-3" id="statusTabs">
-        <button class="tab-btn active" data-status="ALL">Semua <span class="tab-count" id="cnt-ALL">0</span></button>
-        <button class="tab-btn" data-status="Baru Masuk">Baru Masuk <span class="tab-count" id="cnt-Baru Masuk">0</span></button>
-        <button class="tab-btn" data-status="Perlu Revisi">Perlu Revisi <span class="tab-count" id="cnt-Perlu Revisi">0</span></button>
-        <button class="tab-btn" data-status="Siap Cetak">Siap Cetak <span class="tab-count" id="cnt-Siap Cetak">0</span></button>
-        <button class="tab-btn" data-status="Sudah Diunduh">Sudah Diunduh <span class="tab-count" id="cnt-Sudah Diunduh">0</span></button>
+        <button type="button" class="tab-btn active" data-status="ALL">
+          Semua <span class="tab-count" id="cnt-ALL">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-status="Baru Masuk">
+          Baru Masuk <span class="tab-count" id="cnt-Baru Masuk">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-status="Perlu Revisi">
+          Perlu Revisi <span class="tab-count" id="cnt-Perlu Revisi">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-status="Siap Cetak">
+          Siap Cetak <span class="tab-count" id="cnt-Siap Cetak">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-status="Sudah Diunduh">
+          Sudah Diunduh <span class="tab-count" id="cnt-Sudah Diunduh">0</span>
+        </button>
       </div>
 
-      <!-- SEARCH & DATE RANGE FILTER -->
+      <!-- Search & Date Range -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2">
         <div class="md:col-span-6">
           <input id="searchInput" type="search" class="input" placeholder="Cari Nama, NIK (16 digit), atau Posisi...">
@@ -126,13 +101,15 @@
         </div>
       </div>
 
-      <!-- PROGRESS BAR (SINGLE / BULK QUEUE) -->
+      <!-- Single / Bulk Queue Progress Bar -->
       <div id="queueBox" class="mt-4 p-4 rounded-xl bg-[#10254b] text-white hidden">
         <div class="flex items-center justify-between gap-3 text-xs font-semibold mb-2">
           <span id="queueText">Memproses...</span>
           <div class="flex items-center gap-3">
             <span id="queuePercent">0%</span>
-            <button id="btnCancelQueue" type="button" class="px-2.5 py-1 rounded bg-white/15 hover:bg-white/25 text-white text-[11px] hidden">Batalkan</button>
+            <button id="btnCancelQueue" type="button" class="px-2.5 py-1 rounded bg-white/15 hover:bg-white/25 text-white text-[11px] hidden">
+              Batalkan
+            </button>
           </div>
         </div>
         <div class="h-2 bg-white/20 rounded-full overflow-hidden">
@@ -141,13 +118,15 @@
       </div>
     </div>
 
-    <!-- TABLE -->
+    <!-- Candidates Table -->
     <div class="card overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
           <thead class="bg-[#f1f6fd] border-b border-slate-200 text-[#405474] font-semibold">
             <tr>
-              <th class="p-3 w-10 text-center"><input id="checkAll" type="checkbox" title="Pilih semua"></th>
+              <th class="p-3 w-10 text-center">
+                <input id="checkAll" type="checkbox" title="Pilih semua">
+              </th>
               <th class="p-3">Waktu Submit</th>
               <th class="p-3">Nama Lengkap</th>
               <th class="p-3">NIK</th>
@@ -158,14 +137,16 @@
             </tr>
           </thead>
           <tbody id="tableBody" class="divide-y divide-slate-200 bg-white">
-            <tr><td colspan="8" class="p-8 text-center text-slate-400">Memuat data kandidat...</td></tr>
+            <tr>
+              <td colspan="8" class="p-8 text-center text-slate-400">Memuat data kandidat...</td>
+            </tr>
           </tbody>
         </table>
       </div>
     </div>
   </main>
 
-  <!-- MODAL: INPUT DATA INTERNAL HRD -->
+  <!-- Modal: Data Internal Kepegawaian HRD -->
   <div id="hrdModal" class="modal-bg" hidden>
     <div class="card w-full max-w-xl p-6 max-h-[90vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
@@ -173,50 +154,50 @@
           <h3 class="text-base font-bold text-[#10254b] m-0">Data Internal Kepegawaian HRD (Opsional)</h3>
           <p id="hrdModalSub" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
-        <button type="button" class="text-slate-400 hover:text-slate-700 text-lg font-bold" onclick="closeHrdModal()">✕</button>
+        <button type="button" data-close-hrd class="text-slate-400 hover:text-slate-700 text-lg font-bold" aria-label="Tutup">✕</button>
       </div>
       <form id="hrdForm" class="mt-4 space-y-4">
         <input type="hidden" id="hrdCandidateId">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">No. Tes (FLK Y4)</label>
+            <label for="f_noTes" class="block text-xs font-semibold text-slate-700 mb-1">No. Tes (FLK Y4)</label>
             <input id="f_noTes" type="text" class="input" placeholder="TES-001">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">NPK / NRP (DPA & PDK)</label>
+            <label for="f_npk" class="block text-xs font-semibold text-slate-700 mb-1">NPK / NRP (DPA & PDK)</label>
             <input id="f_npk" type="text" class="input" placeholder="NPK Karyawan">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Kode PT / Cabang (DPA AM10)</label>
+            <label for="f_kodePt" class="block text-xs font-semibold text-slate-700 mb-1">Kode PT / Cabang (DPA AM10)</label>
             <input id="f_kodePt" type="text" class="input" placeholder="AI-DSO / Nama Cabang">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">No. Form PDK (AE4)</label>
+            <label for="f_noFormPdk" class="block text-xs font-semibold text-slate-700 mb-1">No. Form PDK (AE4)</label>
             <input id="f_noFormPdk" type="text" class="input" placeholder="/HR/AI-DSO">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Masuk Perusahaan</label>
+            <label for="f_tglMasuk" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Masuk Perusahaan</label>
             <input id="f_tglMasuk" type="date" class="input">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Kepesertaan DPA</label>
+            <label for="f_tglDpa" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Kepesertaan DPA</label>
             <input id="f_tglDpa" type="date" class="input">
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Gaji Pokok DPA (Rp)</label>
+            <label for="f_gajiDpa" class="block text-xs font-semibold text-slate-700 mb-1">Gaji Pokok DPA (Rp)</label>
             <input id="f_gajiDpa" type="text" class="input" placeholder="Contoh: 4.500.000">
           </div>
         </div>
         <p id="hrdFormMsg" class="text-xs hidden"></p>
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
-          <button type="button" class="btn btn-secondary" onclick="closeHrdModal()">Tutup</button>
+          <button type="button" data-close-hrd class="btn btn-secondary">Tutup</button>
           <button id="btnSaveHrd" type="submit" class="btn btn-primary">Simpan & Tandai Siap Cetak</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: LINK REVISI 24 JAM -->
+  <!-- Modal: Link Revisi 24 Jam -->
   <div id="revModal" class="modal-bg" hidden>
     <div class="card w-full max-w-lg p-6">
       <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
@@ -224,18 +205,22 @@
           <h3 class="text-base font-bold text-[#10254b] m-0">Link Revisi Kandidat (Berlaku 24 Jam)</h3>
           <p id="revModalSub" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
-        <button type="button" class="text-slate-400 hover:text-slate-700 text-lg font-bold" onclick="closeRevModal()">✕</button>
+        <button type="button" data-close-rev class="text-slate-400 hover:text-slate-700 text-lg font-bold" aria-label="Tutup">✕</button>
       </div>
       <div class="mt-4 space-y-3">
-        <p class="text-xs text-slate-600">Status kandidat telah diubah menjadi <strong>Perlu Revisi</strong>. Kirimkan tautan sekali pakai ini ke kandidat:</p>
+        <p class="text-xs text-slate-600">
+          Status kandidat telah diubah menjadi <strong>Perlu Revisi</strong>. Kirimkan tautan sekali pakai ini ke kandidat:
+        </p>
         <div class="flex gap-2">
           <input id="revUrlInput" type="text" readonly class="input font-mono text-xs bg-slate-50">
           <button id="btnCopyRev" type="button" class="btn btn-primary shrink-0">Salin</button>
         </div>
         <p id="revCopyNotice" class="text-xs text-emerald-700 font-semibold hidden">✓ Tautan berhasil disalin ke clipboard.</p>
         <div class="flex justify-between items-center pt-3 border-t border-slate-200">
-          <a id="btnWaRev" href="#" target="_blank" rel="noopener" class="btn btn-secondary text-emerald-700 border-emerald-300">Kirim via WhatsApp</a>
-          <button type="button" class="btn btn-secondary" onclick="closeRevModal()">Tutup</button>
+          <a id="btnWaRev" href="#" target="_blank" rel="noopener" class="btn btn-secondary text-emerald-700 border-emerald-300">
+            Kirim via WhatsApp
+          </a>
+          <button type="button" data-close-rev class="btn btn-secondary">Tutup</button>
         </div>
       </div>
     </div>
@@ -243,479 +228,7 @@
 
   <footer class="text-center text-xs text-slate-500 py-5">E-PKB DSO · Portal Internal Admin HRD v2.1</footer>
 
-  <script>
-    'use strict';
-
-    const $ = id => document.getElementById(id);
-    const TOKEN_KEY = 'epkb_hrd_session_token';
-    let allCandidates = [];
-    let filteredCandidates = [];
-    let selectedIds = new Set();
-    let activeStatus = 'ALL';
-    let queueCancelled = false;
-    let isDownloading = false;
-
-    function getToken() { return sessionStorage.getItem(TOKEN_KEY) || ''; }
-    function setToken(t) { if (t) sessionStorage.setItem(TOKEN_KEY, t); else sessionStorage.removeItem(TOKEN_KEY); }
-
-    async function api(action, payload = {}) {
-      const headers = { 'Content-Type': 'application/json' };
-      const token = getToken();
-      if (token) headers['x-admin-token'] = token;
-
-      const res = await fetch('/api/proxy', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ action, ...payload }),
-        cache: 'no-store'
-      });
-
-      const json = await res.json().catch(() => ({ ok: false, error: 'Respon server tidak valid.' }));
-      if (res.status === 401 && action !== 'adminLogin') {
-        logout();
-        throw new Error('Sesi HRD berakhir. Silakan login kembali.');
-      }
-      if (!res.ok || json.ok !== true) {
-        throw new Error(json.error || 'Permintaan gagal diproses.');
-      }
-      return json;
-    }
-
-    function showAuthView(loggedIn) {
-      $('loginView').hidden = loggedIn;
-      $('dashboardView').hidden = !loggedIn;
-      $('btnLogout').hidden = !loggedIn;
-    }
-
-    function logout() {
-      setToken('');
-      allCandidates = [];
-      selectedIds.clear();
-      showAuthView(false);
-    }
-
-    // Login Handler
-    $('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const errEl = $('loginError');
-      errEl.classList.add('hidden');
-      const btn = $('btnLogin');
-      btn.disabled = true;
-      btn.textContent = 'Memverifikasi...';
-      try {
-        const res = await api('adminLogin', { pin: $('pinInput').value.trim() });
-        setToken(res.token);
-        $('pinInput').value = '';
-        showAuthView(true);
-        await loadCandidates();
-      } catch (err) {
-        errEl.textContent = err.message;
-        errEl.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Masuk ke Portal HRD';
-      }
-    });
-
-    $('btnLogout').onclick = logout;
-    $('btnRefresh').onclick = loadCandidates;
-
-    async function loadCandidates() {
-      $('tableBody').innerHTML = '<tr><td colspan="8" class="p-8 text-center text-slate-500">Memuat data kandidat dari Spreadsheet...</td></tr>';
-      try {
-        const res = await api('listCandidates');
-        allCandidates = Array.isArray(res.data) ? res.data : [];
-        updateStatusCounts();
-        applyFilters();
-      } catch (err) {
-        $('tableBody').innerHTML = `<tr><td colspan="8" class="p-8 text-center text-red-600">${escapeHtml(err.message)}</td></tr>`;
-      }
-    }
-
-    function updateStatusCounts() {
-      const counts = { 'ALL': allCandidates.length, 'Baru Masuk': 0, 'Perlu Revisi': 0, 'Siap Cetak': 0, 'Sudah Diunduh': 0 };
-      for (const c of allCandidates) {
-        const st = c.status || 'Baru Masuk';
-        if (counts[st] !== undefined) counts[st]++;
-      }
-      for (const [k, v] of Object.entries(counts)) {
-        const el = $('cnt-' + k);
-        if (el) el.textContent = v;
-      }
-    }
-
-    function applyFilters() {
-      const q = $('searchInput').value.trim().toLowerCase();
-      const fromVal = $('dateFrom').value;
-      const toVal = $('dateTo').value;
-      const fromMs = fromVal ? new Date(fromVal + 'T00:00:00').getTime() : null;
-      const toMs = toVal ? new Date(toVal + 'T23:59:59').getTime() : null;
-
-      filteredCandidates = allCandidates.filter(c => {
-        const st = c.status || 'Baru Masuk';
-        if (activeStatus !== 'ALL' && st !== activeStatus) return false;
-        if (q) {
-          const hay = `${c.nama || ''} ${c.nik || ''} ${c.posisi || ''}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        if (fromMs || toMs) {
-          const t = c.isoTimestamp ? new Date(c.isoTimestamp).getTime() : NaN;
-          if (!isNaN(t)) {
-            if (fromMs && t < fromMs) return false;
-            if (toMs && t > toMs) return false;
-          }
-        }
-        return true;
-      });
-      renderTable();
-    }
-
-    function statusBadge(st) {
-      const s = st || 'Baru Masuk';
-      const cls = s === 'Perlu Revisi' ? 'st-revisi' : s === 'Siap Cetak' ? 'st-siap' : s === 'Sudah Diunduh' ? 'st-unduh' : 'st-baru';
-      return `<span class="status-badge ${cls}">${escapeHtml(s)}</span>`;
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
-    function renderTable() {
-      const tbody = $('tableBody');
-      if (!filteredCandidates.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-slate-400">Tidak ada data kandidat yang sesuai filter.</td></tr>';
-        syncSelectionUI();
-        return;
-      }
-
-      tbody.innerHTML = filteredCandidates.map(c => {
-        const checked = selectedIds.has(c.id) ? 'checked' : '';
-        return `
-          <tr class="hover:bg-slate-50/80 transition">
-            <td class="p-3 text-center">
-              <input type="checkbox" class="row-check" data-id="${escapeHtml(c.id)}" ${checked}>
-            </td>
-            <td class="p-3 text-slate-500 whitespace-nowrap">${escapeHtml(c.timestamp || '-')}</td>
-            <td class="p-3 font-semibold text-[#10254b]">${escapeHtml(c.nama || '-')}</td>
-            <td class="p-3 font-mono text-[11px] text-slate-600">${escapeHtml(c.nik || '-')}</td>
-            <td class="p-3 text-slate-700">${escapeHtml(c.posisi || '-')}</td>
-            <td class="p-3 text-slate-600">
-              <div>${escapeHtml(c.hp || '-')}</div>
-              <div class="text-[11px] text-slate-400 font-mono">Saqu: ${escapeHtml(c.rekening || '-')}</div>
-            </td>
-            <td class="p-3">${statusBadge(c.status)}</td>
-            <td class="p-3 text-right whitespace-nowrap space-x-1">
-              <button class="btn btn-secondary btn-sm" onclick="openHrdModal('${escapeHtml(c.id)}')" title="Lengkapi data internal HRD">Data HRD</button>
-              <button class="btn btn-secondary btn-sm text-amber-700 border-amber-300" onclick="triggerRevision('${escapeHtml(c.id)}')" title="Buat link revisi 24 jam">Link Revisi</button>
-              <button class="btn btn-primary btn-sm" onclick="downloadSingle('${escapeHtml(c.id)}')" ${isDownloading ? 'disabled' : ''}>⬇ .ZIP</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      tbody.querySelectorAll('.row-check').forEach(cb => {
-        cb.addEventListener('change', () => {
-          if (cb.checked) selectedIds.add(cb.dataset.id);
-          else selectedIds.delete(cb.dataset.id);
-          syncSelectionUI();
-        });
-      });
-
-      syncSelectionUI();
-    }
-
-    function syncSelectionUI() {
-      const visibleIds = filteredCandidates.map(c => c.id);
-      const checkedVisible = visibleIds.filter(id => selectedIds.has(id)).length;
-      $('checkAll').checked = visibleIds.length > 0 && checkedVisible === visibleIds.length;
-      $('selectedCount').textContent = selectedIds.size;
-      $('btnBulkZip').disabled = selectedIds.size === 0 || isDownloading;
-    }
-
-    $('checkAll').addEventListener('change', (e) => {
-      if (e.target.checked) filteredCandidates.forEach(c => selectedIds.add(c.id));
-      else filteredCandidates.forEach(c => selectedIds.delete(c.id));
-      renderTable();
-    });
-
-    $('statusTabs').querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        $('statusTabs').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeStatus = btn.dataset.status;
-        applyFilters();
-      });
-    });
-
-    $('searchInput').addEventListener('input', applyFilters);
-    $('dateFrom').addEventListener('change', applyFilters);
-    $('dateTo').addEventListener('change', applyFilters);
-
-    // ==================== HRD INTERNAL DATA MODAL ====================
-    function openHrdModal(id) {
-      const c = allCandidates.find(x => x.id === id);
-      if (!c) return;
-      const hrd = c.hrd || {};
-      $('hrdCandidateId').value = c.id;
-      $('hrdModalSub').textContent = `${c.nama} — ${c.posisi} (NIK: ${c.nik})`;
-      $('f_noTes').value = hrd.noTes || '';
-      $('f_npk').value = hrd.npk || '';
-      $('f_kodePt').value = hrd.kodePt || '';
-      $('f_noFormPdk').value = hrd.noFormPdk || '';
-      $('f_tglMasuk').value = hrd.tglMasuk || '';
-      $('f_tglDpa').value = hrd.tglDpa || '';
-      $('f_gajiDpa').value = hrd.gajiDpa || '';
-      $('hrdFormMsg').classList.add('hidden');
-      $('hrdModal').hidden = false;
-    }
-
-    function closeHrdModal() { $('hrdModal').hidden = true; }
-
-    $('hrdForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = $('btnSaveHrd');
-      const msgEl = $('hrdFormMsg');
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
-      msgEl.classList.add('hidden');
-      try {
-        const candidateId = $('hrdCandidateId').value;
-        const hrd = {
-          noTes: $('f_noTes').value.trim(),
-          npk: $('f_npk').value.trim(),
-          kodePt: $('f_kodePt').value.trim(),
-          noFormPdk: $('f_noFormPdk').value.trim(),
-          tglMasuk: $('f_tglMasuk').value,
-          tglDpa: $('f_tglDpa').value,
-          gajiDpa: $('f_gajiDpa').value.trim()
-        };
-        await api('updateHrdData', { candidateId, hrd });
-        const target = allCandidates.find(x => x.id === candidateId);
-        if (target) {
-          target.hrd = hrd;
-          target.status = 'Siap Cetak';
-        }
-        updateStatusCounts();
-        applyFilters();
-        closeHrdModal();
-      } catch (err) {
-        msgEl.textContent = err.message;
-        msgEl.className = 'text-xs text-red-700 bg-red-50 border border-red-200 rounded p-2';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Simpan & Tandai Siap Cetak';
-      }
-    });
-
-    // ==================== REVISION LINK GENERATOR ====================
-    async function triggerRevision(id) {
-      const c = allCandidates.find(x => x.id === id);
-      if (!c) return;
-      if (!confirm(`Terbitkan link revisi 24 jam untuk ${c.nama}? Status kandidat akan berubah menjadi "Perlu Revisi".`)) return;
-      try {
-        const res = await api('createRevisionLink', { candidateId: id });
-        const url = `${location.origin}/?revisi=${encodeURIComponent(res.token)}`;
-        c.status = 'Perlu Revisi';
-        updateStatusCounts();
-        applyFilters();
-
-        $('revModalSub').textContent = `${c.nama} — Berlaku hingga ${res.expiresAtDisplay || '24 jam ke depan'}`;
-        $('revUrlInput').value = url;
-        $('revCopyNotice').classList.add('hidden');
-
-        // Format WA link
-        const rawHp = String(c.hp || '').replace(/[^0-9]/g, '');
-        const waHp = rawHp.startsWith('0') ? '62' + rawHp.slice(1) : rawHp;
-        const waText = encodeURIComponent(`Halo ${c.nama}, terdapat data/berkas E-PKB DSO yang perlu diperbaiki. Silakan buka tautan revisi berikut (berlaku 24 jam):\n${url}`);
-        $('btnWaRev').href = waHp ? `https://wa.me/${waHp}?text=${waText}` : `https://wa.me/?text=${waText}`;
-        $('revModal').hidden = false;
-      } catch (err) {
-        alert('Gagal menerbitkan link revisi: ' + err.message);
-      }
-    }
-
-    function closeRevModal() { $('revModal').hidden = true; }
-
-    $('btnCopyRev').onclick = async () => {
-      try {
-        await navigator.clipboard.writeText($('revUrlInput').value);
-        $('revCopyNotice').classList.remove('hidden');
-      } catch {
-        $('revUrlInput').select();
-        document.execCommand('copy');
-        $('revCopyNotice').classList.remove('hidden');
-      }
-    };
-
-    // ==================== ZIP ENGINE (SINGLE & SEQUENTIAL BULK) ====================
-    function b64ToUint8(b64) {
-      const bin = atob(b64);
-      const arr = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      return arr;
-    }
-
-    function setQueueProgress(show, text = '', pct = 0, allowCancel = false) {
-      $('queueBox').classList.toggle('hidden', !show);
-      $('queueText').textContent = text;
-      $('queuePercent').textContent = `${Math.round(pct)}%`;
-      $('queueBar').style.width = `${Math.min(100, Math.max(0, pct))}%`;
-      $('btnCancelQueue').classList.toggle('hidden', !allowCancel);
-    }
-
-    async function fetchCandidateFiles(candidate, onStep) {
-      onStep('Mengisi template Excel & merender PDF A4...');
-      const res = await api('generateSingleZip', { candidateId: candidate.id });
-      const files = [];
-
-      // 1. Template PDFs (01..08)
-      if (Array.isArray(res.templatePdfs)) {
-        for (const f of res.templatePdfs) {
-          files.push({ name: f.name, bytes: b64ToUint8(f.base64) });
-        }
-      }
-
-      // 2. Candidate uploaded PDF (00_Lampiran_Berkas_Kandidat.pdf)
-      if (res.attachmentBase64) {
-        files.push({ name: '00_Lampiran_Berkas_Kandidat.pdf', bytes: b64ToUint8(res.attachmentBase64) });
-      } else if (res.attachmentFileId && res.attachmentSize > 0) {
-        const chunkSize = 1500000; // 1.5 MB raw -> ~2 MB Base64 (aman di bawah limit Vercel 4.5 MB)
-        const chunks = [];
-        let totalLen = 0;
-        for (let offset = 0; offset < res.attachmentSize; offset += chunkSize) {
-          onStep(`Mengunduh lampiran kandidat (${Math.min(100, Math.round(((offset + chunkSize) / res.attachmentSize) * 100))}%)...`);
-          const cRes = await api('downloadAttachmentChunk', {
-            fileId: res.attachmentFileId,
-            offset,
-            length: chunkSize
-          });
-          const bytes = b64ToUint8(cRes.chunk);
-          chunks.push(bytes);
-          totalLen += bytes.length;
-        }
-        const merged = new Uint8Array(totalLen);
-        let pos = 0;
-        for (const ch of chunks) { merged.set(ch, pos); pos += ch.length; }
-        files.push({ name: '00_Lampiran_Berkas_Kandidat.pdf', bytes: merged });
-      }
-
-      return { files, safeName: res.safeName || (candidate.nama || 'Kandidat').replace(/[^a-zA-Z0-9]+/g, '_') };
-    }
-
-    function triggerBlobDownload(blob, filename) {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    }
-
-    async function downloadSingle(id) {
-      if (isDownloading) return;
-      const c = allCandidates.find(x => x.id === id);
-      if (!c) return;
-      isDownloading = true;
-      renderTable();
-      setQueueProgress(true, `Menyiapkan paket ZIP untuk ${c.nama}...`, 15, false);
-
-      try {
-        const { files, safeName } = await fetchCandidateFiles(c, (msg) => {
-          setQueueProgress(true, `${c.nama}: ${msg}`, 55, false);
-        });
-
-        setQueueProgress(true, `Membungkus ${files.length} dokumen PDF ke dalam .ZIP...`, 85, false);
-        const zip = new JSZip();
-        for (const f of files) zip.file(f.name, f.bytes);
-        const blob = await zip.generateAsync({ type: 'blob' });
-        triggerBlobDownload(blob, `PKB_DSO_${safeName}.zip`);
-
-        c.status = 'Sudah Diunduh';
-        updateStatusCounts();
-        setQueueProgress(true, `Selesai! Paket PKB_DSO_${safeName}.zip berhasil diunduh.`, 100, false);
-        setTimeout(() => setQueueProgress(false), 2500);
-      } catch (err) {
-        alert('Gagal mengunduh ZIP: ' + err.message);
-        setQueueProgress(false);
-      } finally {
-        isDownloading = false;
-        renderTable();
-      }
-    }
-
-    $('btnCancelQueue').onclick = () => { queueCancelled = true; };
-
-    $('btnBulkZip').onclick = async () => {
-      if (isDownloading || selectedIds.size === 0) return;
-      const queue = allCandidates.filter(c => selectedIds.has(c.id));
-      if (!queue.length) return;
-
-      isDownloading = true;
-      queueCancelled = false;
-      renderTable();
-
-      const masterZip = new JSZip();
-      let successCount = 0;
-      const errors = [];
-
-      try {
-        for (let i = 0; i < queue.length; i++) {
-          if (queueCancelled) break;
-          const c = queue[i];
-          const basePct = (i / queue.length) * 90;
-          setQueueProgress(true, `Antrean ${i + 1}/${queue.length}: Memproses ${c.nama}...`, basePct, true);
-
-          try {
-            const { files, safeName } = await fetchCandidateFiles(c, (msg) => {
-              setQueueProgress(true, `Antrean ${i + 1}/${queue.length} (${c.nama}): ${msg}`, basePct + (45 / queue.length), true);
-            });
-            const folder = masterZip.folder(`PKB_DSO_${safeName}`);
-            for (const f of files) folder.file(f.name, f.bytes);
-            c.status = 'Sudah Diunduh';
-            successCount++;
-          } catch (err) {
-            errors.push(`${c.nama}: ${err.message}`);
-          }
-        }
-
-        if (successCount > 0) {
-          setQueueProgress(true, `Menggabungkan ${successCount} folder kandidat ke Master .ZIP...`, 95, false);
-          const blob = await masterZip.generateAsync({ type: 'blob' });
-          const today = new Date().toISOString().slice(0, 10);
-          triggerBlobDownload(blob, `BULK_PKB_DSO_${today}.zip`);
-          updateStatusCounts();
-          selectedIds.clear();
-          setQueueProgress(true, `Selesai! ${successCount} paket kandidat berhasil diunduh.`, 100, false);
-          setTimeout(() => setQueueProgress(false), 3000);
-        } else {
-          setQueueProgress(false);
-        }
-
-        if (errors.length) {
-          alert(`Sebagian kandidat gagal diproses:\n- ${errors.join('\n- ')}`);
-        }
-      } finally {
-        isDownloading = false;
-        queueCancelled = false;
-        renderTable();
-      }
-    };
-
-    // ==================== BOOTSTRAP SESSION CHECK ====================
-    (async () => {
-      if (getToken()) {
-        try {
-          await api('verifySession');
-          showAuthView(true);
-          await loadCandidates();
-          return;
-        } catch {
-          setToken('');
-        }
-      }
-      showAuthView(false);
-    })();
-  </script>
+  <!-- HRD Portal Entry Point (ES Module) -->
+  <script type="module" src="/src/hrd/main.js"></script>
 </body>
 </html>

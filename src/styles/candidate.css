@@ -1,0 +1,581 @@
+/**
+ * Candidate Portal Stylesheet (index.html)
+ * Menjaga konsistensi visual 100% sesuai desain E-PKB DSO v2.1.
+ */
+
+/* Portal Pill Badge */
+.portal {
+  margin-left: auto;
+  font-size: 12px;
+  color: #174b90;
+  background: #eef4ff;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+/* =========================================================================
+   APP SHELL & LEFT SIDEBAR
+   ========================================================================= */
+
+.shell {
+  max-width: 1440px;
+  margin: 24px auto;
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: clip;
+  box-shadow: 0 8px 30px #1b437010;
+  min-height: 80vh;
+}
+
+.sidebar {
+  background: var(--surface-subtle);
+  border-right: 1px solid var(--line);
+  padding: 24px 18px;
+}
+
+.sideinner {
+  position: sticky;
+  top: 110px;
+}
+
+.sidebrand {
+  padding: 15px 12px 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+
+.sidebrand b {
+  font-size: 20px;
+}
+
+.sidebrand p {
+  font-size: 12px;
+  color: #526783;
+  margin: 5px 0;
+}
+
+.sideitem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px;
+  margin: 4px 0;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #405474;
+}
+
+.sideitem span {
+  width: 26px;
+  height: 26px;
+  border: 1px solid #bdcde0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.sideitem.current {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.sideitem.current span {
+  color: var(--blue);
+  border-color: #ffffff;
+}
+
+.sideitem.done span {
+  background: var(--blue);
+  color: #ffffff;
+  border-color: var(--blue);
+}
+
+.sideprogress {
+  border-top: 1px solid var(--line);
+  margin-top: 25px;
+  padding: 18px 8px;
+  font-size: 12px;
+}
+
+.track {
+  height: 6px;
+  background: #d6e2f2;
+  border-radius: 9px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.track div {
+  height: 100%;
+  background: var(--blue);
+  transition: width 0.2s;
+}
+
+/* =========================================================================
+   MAIN WORKSPACE & PROGRESS INDICATORS
+   ========================================================================= */
+
+main {
+  max-width: none;
+  width: 100%;
+  padding: 28px 32px 24px;
+  margin: 0;
+  min-width: 0;
+}
+
+.statusline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#progress {
+  display: none;
+  width: 100%;
+  accent-color: #c8102e;
+}
+
+#progressText {
+  text-align: left;
+  font-size: 13px;
+  margin: 0;
+  color: #526783;
+}
+
+#saved {
+  font-size: 12px;
+  color: #187244;
+  margin: 0;
+}
+
+#dots {
+  display: flex;
+  align-items: center;
+  margin: 16px 0 24px;
+  max-width: 560px;
+}
+
+#dots span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e6edf8;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: bold;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+}
+
+#dots span.active {
+  background: var(--blue);
+  color: #ffffff;
+  border-color: var(--blue);
+}
+
+#dots i {
+  height: 2px;
+  flex: 1;
+  background: var(--line);
+}
+
+#dots i.active {
+  background: var(--blue);
+}
+
+#notice {
+  white-space: pre-wrap;
+  color: #991b1b;
+  font-size: 14px;
+}
+
+#notice:not(:empty) {
+  padding: 12px;
+  background: #fff4f2;
+  border-radius: 7px;
+  margin: 10px 0;
+}
+
+/* =========================================================================
+   SECTIONS, CARDS, FORMS & INPUTS
+   ========================================================================= */
+
+section {
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0 0 24px;
+  border-radius: 0;
+  background: var(--surface);
+}
+
+section[hidden],
+form[hidden] {
+  display: none !important;
+}
+
+section h2 {
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 0 6px;
+  letter-spacing: -0.5px;
+}
+
+.subtitle {
+  color: #62748d;
+  font-size: 14px;
+  margin: 0 0 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e3eaf3;
+}
+
+h3 {
+  font-weight: 700;
+  margin: 12px 0;
+  color: var(--navy);
+}
+
+small {
+  color: #555555;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+article {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin: 12px 0;
+  padding: 16px;
+  box-shadow: none;
+}
+
+article:has(details) {
+  background: #f8faff;
+}
+
+details summary {
+  cursor: pointer;
+  font-weight: bold;
+  color: var(--navy);
+}
+
+details .fields {
+  margin-top: 15px;
+}
+
+details[open] summary {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #172943;
+}
+
+input:not([type="checkbox"]),
+select,
+textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid #c8d5e5;
+  border-radius: 7px;
+  padding: 11px;
+  margin-top: 5px;
+  background: var(--surface);
+  font-size: 14px;
+  min-height: 44px;
+  color: #172943;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #8db9ff;
+  outline-offset: 1px;
+}
+
+input[type="checkbox"] {
+  margin-right: 8px;
+  accent-color: var(--blue);
+}
+
+/* =========================================================================
+   BUTTONS & STICKY NAVIGATION BAR
+   ========================================================================= */
+
+button {
+  padding: 12px 18px;
+  min-height: 44px;
+  border-radius: 8px;
+  background: var(--blue);
+  border: 1px solid var(--blue);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: var(--surface);
+  color: var(--navy);
+  border: 1px solid #c7d3e3;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+nav {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 0;
+  border-top: 1px solid #e1e8f1;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 16px 0 0;
+  z-index: 2;
+}
+
+#clear {
+  font-size: 12px;
+  margin-left: auto;
+}
+
+#next {
+  margin-left: 0;
+}
+
+/* =========================================================================
+   PAGE-SPECIFIC COMPONENTS (WELCOME, BANK SAQU, PDF, SIGNATURE, FOOTER)
+   ========================================================================= */
+
+#page0 .welcome {
+  display: grid;
+  grid-template-columns: 1fr 180px;
+  align-items: center;
+  text-align: left;
+  padding: 25px;
+  margin-bottom: 18px;
+  background: #eaf3ff;
+  border: 1px solid #d8e7fb;
+  border-radius: 12px;
+}
+
+#page0 .welcome strong {
+  display: block;
+  font-size: 34px;
+  letter-spacing: -1px;
+}
+
+#page0 .welcome svg {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  width: 170px;
+  height: 120px;
+  margin: 0;
+  display: block;
+}
+
+#page0 article {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #f8fbff;
+}
+
+#page0 article p {
+  margin: 0;
+}
+
+#page0 label {
+  margin: 12px 0;
+  line-height: 1.5;
+}
+
+.bankhead {
+  background: #eaf3ff;
+  border-radius: 9px;
+  padding: 14px;
+  margin-bottom: 15px;
+  font-weight: bold;
+}
+
+.bankhead b {
+  color: #064bc4;
+  font-size: 20px;
+}
+
+.bankhead span {
+  color: #f28b22;
+  font-size: 22px;
+}
+
+#pdfInfo {
+  display: block;
+  margin: 10px 0;
+}
+
+#page6 article label {
+  margin: 8px 0;
+}
+
+canvas {
+  width: 100%;
+  height: 180px;
+  border: 1px dashed #aebed4;
+  border-radius: 8px;
+  touch-action: none;
+  background: var(--surface);
+}
+
+footer {
+  text-align: center;
+  font-size: 12px;
+  color: #64748b;
+  padding: 0 16px 24px;
+}
+
+/* =========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================= */
+
+@media (min-width: 1500px) {
+  .shell {
+    margin: 32px auto;
+  }
+}
+
+@media (max-width: 850px) {
+  .shell {
+    display: block;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .topbar {
+    padding: 12px 16px;
+    gap: 12px;
+  }
+
+  .brand {
+    font-size: 14px;
+  }
+
+  .brand small {
+    font-size: 9px;
+  }
+
+  .daihatsu,
+  .product {
+    padding-left: 12px;
+  }
+
+  .product h1 {
+    font-size: 16px;
+  }
+
+  .product small,
+  .portal {
+    display: none;
+  }
+
+  main {
+    padding: 20px 18px 85px;
+  }
+
+  .fields {
+    grid-template-columns: 1fr;
+  }
+
+  section h2 {
+    font-size: 23px;
+  }
+
+  #dots {
+    margin: 15px 0 22px;
+  }
+
+  nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 18px #10254b12;
+    gap: 8px;
+  }
+
+  nav button {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+
+  #page0 .welcome {
+    display: block;
+    text-align: center;
+    padding: 20px;
+  }
+
+  #page0 .welcome svg {
+    margin: 12px auto 0;
+  }
+
+  #page0 article {
+    grid-template-columns: 1fr;
+  }
+
+  footer {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  #clear {
+    font-size: 11px;
+  }
+
+  #dots span {
+    width: 27px;
+    height: 27px;
+  }
+}
+
+@media (max-width: 360px) {
+  .product {
+    display: none;
+  }
+}

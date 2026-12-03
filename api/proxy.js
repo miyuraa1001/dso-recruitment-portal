@@ -78,7 +78,16 @@ module.exports = async (req, res) => {
     return res.status(405).json({ ok: false, error: 'Method Not Allowed' });
   }
 
-  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  let body = {};
+  if (typeof req.body === 'string') {
+    try {
+      body = JSON.parse(req.body || '{}');
+    } catch {
+      return res.status(400).json({ ok: false, error: 'Payload JSON tidak valid.' });
+    }
+  } else if (req.body && typeof req.body === 'object') {
+    body = req.body;
+  }
   const action = String(body.action || '').trim();
 
   if (!action) {
