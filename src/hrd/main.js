@@ -7,6 +7,7 @@
 import { getSessionToken, setSessionToken, clearSessionToken, callHrdApi } from './auth.js';
 import { exportSingleCandidateZip, exportBulkCandidatesZip } from './zip-exporter.js';
 import { initHrdPwa } from './pwa.js';
+import { initWaSender } from './wa-sender.js';
 import { escapeHtml, formatWhatsAppPhone } from '../shared/utils.js';
 
 const $ = (id) => document.getElementById(id);
@@ -257,6 +258,7 @@ function closeRevModal() {
 function closeAllModals() {
   $('hrdModal').hidden = true;
   $('revModal').hidden = true;
+  $('waBroadcastModal').hidden = true;
   $('iosInstallModal').hidden = true;
 }
 
@@ -552,6 +554,7 @@ async function bootstrap() {
     installButton: $('btnInstallApp'),
     iosModal: $('iosInstallModal')
   });
+  initWaSender();
   bindEvents();
 
   if (getSessionToken()) {
