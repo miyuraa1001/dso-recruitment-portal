@@ -62,6 +62,10 @@ async function loadCandidates() {
   try {
     const res = await callHrdApi('listCandidates', {}, { onUnauthorized: logout });
     state.allCandidates = Array.isArray(res.data) ? res.data : [];
+    const validIds = new Set(state.allCandidates.map((c) => c.id));
+    for (const id of [...state.selectedIds]) {
+      if (!validIds.has(id)) state.selectedIds.delete(id);
+    }
     const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     $('lastSynced').textContent = `· Diperbarui ${nowTime}`;
     updateStatusCounts();
@@ -111,11 +115,15 @@ function applyFilters() {
   const fromVal = $('dateFrom').value;
   const toVal = $('dateTo').value;
   const fromMs = fromVal ? new Date(`${fromVal}T00:00:00`).getTime() : null;
-  const toMs = toVal ? new Date(`${toVal}T23:59:59`).getTime() : null;
+  const toMs = toVal ? new Date(`${toVal}T23:59:59.999`).getTime() : null;
 
   state.filteredCandidates = state.allCandidates.filter((candidate) => {
     const status = candidate.status || 'Baru Masuk';
-    if (state.activeStatus !== 'ALL' && status !== state.activeStatus) return false;
+    if (state.activeStatus === 'SELESAI') {
+      if (status !== 'Siap Cetak' && status !== 'Sudah Diunduh') return false;
+    } else if (state.activeStatus !== 'ALL' && status !== state.activeStatus) {
+      return false;
+    }
 
     if (query) {
       const searchable = `${candidate.nama || ''} ${candidate.nik || ''} ${candidate.posisi || ''}`.toLowerCase();
@@ -389,6 +397,7 @@ async function handleDownloadSingle(candidateId) {
 
     candidate.status = 'Sudah Diunduh';
     updateStatusCounts();
+    applyFilters();
     setQueueProgress(true, `Selesai! Paket ${filename} berhasil diunduh.`, 100, false);
     setTimeout(() => setQueueProgress(false), 2500);
   } catch (err) {
@@ -396,7 +405,7 @@ async function handleDownloadSingle(candidateId) {
     setQueueProgress(false);
   } finally {
     state.isDownloading = false;
-    renderTable();
+    applyFilters();
   }
 }
 
@@ -434,7 +443,7 @@ async function handleBulkDownload() {
   } finally {
     state.isDownloading = false;
     state.queueCancelled = false;
-    renderTable();
+    applyFilters();
   }
 }
 

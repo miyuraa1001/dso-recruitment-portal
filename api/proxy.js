@@ -94,9 +94,9 @@ module.exports = async (req, res) => {
     return res.status(400).json({ ok: false, error: 'Parameter action wajib diisi.' });
   }
 
-  const configuredPin = process.env.ADMIN_PIN;
-  const gasUrl = process.env.GAS_WEBAPP_URL;
-  const apiSecret = process.env.API_SECRET_KEY;
+  const configuredPin = process.env.ADMIN_PIN ? String(process.env.ADMIN_PIN).trim() : '';
+  const gasUrl = process.env.GAS_WEBAPP_URL ? String(process.env.GAS_WEBAPP_URL).trim() : '';
+  const apiSecret = process.env.API_SECRET_KEY ? String(process.env.API_SECRET_KEY).trim() : '';
 
   // 1. Login Admin HRD (Terisolasi di Serverless Proxy)
   if (action === 'adminLogin') {

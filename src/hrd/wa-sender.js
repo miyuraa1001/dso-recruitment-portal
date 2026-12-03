@@ -46,39 +46,47 @@ export function parseRecipientInput(rawText) {
     .filter(Boolean);
 
   for (const line of lines) {
-    // Cari pola nomor HP Indonesia (08..., +628..., 628..., atau 8... dengan pemisah spasi/strip)
-    const phoneMatch = line.match(/(?:\+?62|0)?[\s.-]*8[\d\s.-]{7,14}/);
-    if (!phoneMatch) {
+    // Cari semua pola nomor HP Indonesia pada 1 baris (mendukung tempel dipisah spasi tanpa menggabungkan 2 nomor)
+    const matches = [
+      ...line.matchAll(
+        /(?<!\d)(?:(?:\+?62[\s.-]+|0)8\d{1,3}(?:[\s.-]+\d{2,5}){2,3}|(?:\+?62[\s.-]?|0)?8[\d.-]{7,14}\d)(?!\d)/g
+      )
+    ];
+    if (!matches.length) {
       invalidCount += 1;
       continue;
     }
 
-    const normalized = formatWhatsAppPhone(phoneMatch[0]);
-    // Nomor WA Indonesia yang valid: diawali 628 dan panjang 10-15 digit
-    const finalPhone = normalized.startsWith('8') ? `62${normalized}` : normalized;
-    if (!/^628\d{7,13}$/.test(finalPhone)) {
-      invalidCount += 1;
-      continue;
+    const isMultiOnLine = matches.length > 1;
+    for (const match of matches) {
+      const normalized = formatWhatsAppPhone(match[0]);
+      const finalPhone = normalized.startsWith('8') ? `62${normalized}` : normalized;
+      if (!/^628\d{7,13}$/.test(finalPhone)) {
+        invalidCount += 1;
+        continue;
+      }
+
+      if (seen.has(finalPhone)) {
+        duplicateCount += 1;
+        continue;
+      }
+      seen.add(finalPhone);
+
+      const rawName = isMultiOnLine
+        ? ''
+        : line
+            .replace(match[0], '')
+            .replace(/^\d+[.)]\s*/, '')
+            .replace(/^[\s\-:|–—\t]+|[\s\-:|–—\t]+$/g, '')
+            .trim();
+
+      recipients.push({
+        phone: finalPhone,
+        displayPhone: `+${finalPhone}`,
+        name: rawName,
+        sent: false
+      });
     }
-
-    if (seen.has(finalPhone)) {
-      duplicateCount += 1;
-      continue;
-    }
-    seen.add(finalPhone);
-
-    // Ambil sisa teks selain nomor HP sebagai nama opsional
-    const rawName = line
-      .replace(phoneMatch[0], '')
-      .replace(/^[\s\-:|–—\t]+|[\s\-:|–—\t]+$/g, '')
-      .trim();
-
-    recipients.push({
-      phone: finalPhone,
-      displayPhone: `+${finalPhone}`,
-      name: rawName,
-      sent: false
-    });
   }
 
   return { recipients, invalidCount, duplicateCount };

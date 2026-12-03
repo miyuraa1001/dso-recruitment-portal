@@ -310,17 +310,25 @@ formEl.addEventListener('input', () => {
   state.saveTimer = setTimeout(persistDraft, 300);
 });
 
-// Klik langkah sebelumnya pada sidebar atau horizontal stepper untuk kembali cepat
+// Klik atau Enter/Space pada langkah sebelumnya untuk kembali cepat
 [$('sideSteps'), $('dots')].forEach((container) => {
   if (!container) return;
-  container.addEventListener('click', (event) => {
-    if (state.busy) return;
-    const target = event.target.closest('[data-jump-step]');
-    if (!target) return;
+  const jumpHandler = (target) => {
+    if (state.busy || !target) return;
     const idx = Number(target.dataset.jumpStep);
     if (!Number.isNaN(idx) && idx >= 0 && idx < state.step) {
       state.step = idx;
       renderStep();
+    }
+  };
+  container.addEventListener('click', (event) => jumpHandler(event.target.closest('[data-jump-step]')));
+  container.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      const target = event.target.closest('[data-jump-step]');
+      if (target) {
+        event.preventDefault();
+        jumpHandler(target);
+      }
     }
   });
 });
@@ -473,11 +481,16 @@ nextBtn.addEventListener('click', async () => {
     return;
   }
 
-  // Validasi seluruh 7 langkah sebelum kirim
+  // Validasi seluruh 7 langkah (termasuk aturan dinamis & anti-spasi kosong) sebelum kirim
+  syncConditionalRequired();
   for (let i = 0; i < 7; i++) {
-    const invalidExists = [...$(`page${i}`).querySelectorAll('input, select, textarea')].some(
-      (el) => !el.checkValidity()
-    );
+    const inputs = [...$(`page${i}`).querySelectorAll('input, select, textarea')];
+    const invalidExists = inputs.some((el) => {
+      if (el.required && (el.type === 'text' || el.type === 'tel' || el.tagName === 'TEXTAREA')) {
+        if (el.value.length > 0 && el.value.trim().length === 0) el.value = '';
+      }
+      return !el.checkValidity();
+    });
     if (invalidExists) {
       state.step = i;
       renderStep();
@@ -566,15 +579,18 @@ async function init() {
     try {
       const res = await callProxy('getRevision', { token: revisionToken });
       restoreForm(res.data);
+      readyCheckbox.checked = true;
+      state.step = 1;
       state.blocked = false;
       setNotice(
-        'Mode revisi aktif. Perbaiki data yang diperlukan lalu unggah ulang file PDF dan tanda tangan Anda.',
+        'Mode revisi aktif. Perbaiki data yang diperlukan lalu unggah ulang 7 berkas dokumen wajib dan tanda tangan Anda di Langkah 7.',
         'info'
       );
     } catch {
       setNotice('Link revisi tidak tersedia atau tidak valid.', 'error');
     }
 
+    syncConditionalRequired();
     renderStep();
     return;
   }
