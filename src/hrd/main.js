@@ -6,6 +6,7 @@
 
 import { getSessionToken, setSessionToken, clearSessionToken, callHrdApi } from './auth.js';
 import { exportSingleCandidateZip, exportBulkCandidatesZip } from './zip-exporter.js';
+import { initHrdPwa } from './pwa.js';
 import { escapeHtml, formatWhatsAppPhone } from '../shared/utils.js';
 
 const $ = (id) => document.getElementById(id);
@@ -445,6 +446,10 @@ function bindEvents() {
 }
 
 async function bootstrap() {
+  initHrdPwa({
+    installButton: $('btnInstallApp'),
+    iosModal: $('iosInstallModal')
+  });
   bindEvents();
 
   if (getSessionToken()) {
