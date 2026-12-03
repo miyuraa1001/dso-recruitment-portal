@@ -1,0 +1,163 @@
+/**
+ * Vercel Serverless Security Proxy — /api/proxy.js
+ * E-PKB Digital Recruitment Portal v2.1 (PT Astra International Tbk — DSO)
+ *
+ * Fungsi:
+ * 1. Menyembunyikan GAS_WEBAPP_URL & API_SECRET_KEY dari browser publik.
+ * 2. Menangani autentikasi Admin HRD & penerbitan Session Token (HMAC-SHA256, 8 jam).
+ * 3. Memvalidasi Session Token pada seluruh aksi sensitif Portal HRD sebelum diteruskan ke GAS.
+ */
+
+const crypto = require('crypto');
+
+const PUBLIC_ACTIONS = new Set([
+  'beginUpload',
+  'uploadChunk',
+  'submitCandidate',
+  'getRevision'
+]);
+
+const PROTECTED_ACTIONS = new Set([
+  'listCandidates',
+  'createRevisionLink',
+  'updateHrdData',
+  'generateSingleZip',
+  'downloadAttachmentChunk'
+]);
+
+const SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 jam
+
+function safeEqual(a, b) {
+  const bufA = Buffer.from(String(a || ''), 'utf8');
+  const bufB = Buffer.from(String(b || ''), 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function getSigningSecret() {
+  const apiSecret = process.env.API_SECRET_KEY || '';
+  const adminPin = process.env.ADMIN_PIN || '';
+  return crypto.createHash('sha256').update(`epkb-dso:${apiSecret}:${adminPin}`).digest();
+}
+
+function signSessionToken() {
+  const now = Date.now();
+  const payload = {
+    role: 'hrd',
+    iat: now,
+    exp: now + SESSION_TTL_MS
+  };
+  const payloadB64 = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', getSigningSecret()).update(payloadB64).digest('base64url');
+  return { token: `${payloadB64}.${sig}`, expiresAt: payload.exp };
+}
+
+function verifySessionToken(token) {
+  if (!token || typeof token !== 'string') return false;
+  const parts = token.split('.');
+  if (parts.length !== 2) return false;
+  const [payloadB64, sig] = parts;
+  const expectedSig = crypto.createHmac('sha256', getSigningSecret()).update(payloadB64).digest('base64url');
+  if (!safeEqual(sig, expectedSig)) return false;
+
+  try {
+    const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    if (payload.role !== 'hrd') return false;
+    if (!payload.exp || Date.now() > payload.exp) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ ok: false, error: 'Method Not Allowed' });
+  }
+
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const action = String(body.action || '').trim();
+
+  if (!action) {
+    return res.status(400).json({ ok: false, error: 'Parameter action wajib diisi.' });
+  }
+
+  const configuredPin = process.env.ADMIN_PIN;
+  const gasUrl = process.env.GAS_WEBAPP_URL;
+  const apiSecret = process.env.API_SECRET_KEY;
+
+  // 1. Login Admin HRD (Terisolasi di Serverless Proxy)
+  if (action === 'adminLogin') {
+    if (!configuredPin || !apiSecret) {
+      return res.status(500).json({ ok: false, error: 'ADMIN_PIN atau API_SECRET_KEY belum diatur di Vercel.' });
+    }
+    const inputPin = String(body.pin || '').trim();
+    if (!safeEqual(inputPin, String(configuredPin).trim())) {
+      return res.status(401).json({ ok: false, error: 'PIN Admin HRD tidak valid.' });
+    }
+    const session = signSessionToken();
+    return res.status(200).json({ ok: true, token: session.token, expiresAt: session.expiresAt });
+  }
+
+  // 2. Cek Validitas Sesi Admin HRD
+  if (action === 'verifySession') {
+    const token = req.headers['x-admin-token'];
+    if (!verifySessionToken(token)) {
+      return res.status(401).json({ ok: false, error: 'Sesi tidak valid atau telah berakhir.' });
+    }
+    return res.status(200).json({ ok: true, valid: true });
+  }
+
+  // 3. Validasi Whitelist Action & Otorisasi
+  const isPublic = PUBLIC_ACTIONS.has(action);
+  const isProtected = PROTECTED_ACTIONS.has(action);
+
+  if (!isPublic && !isProtected) {
+    return res.status(400).json({ ok: false, error: 'Action tidak dikenali.' });
+  }
+
+  if (isProtected) {
+    const token = req.headers['x-admin-token'];
+    if (!verifySessionToken(token)) {
+      return res.status(401).json({ ok: false, error: 'Akses ditolak. Silakan login sebagai Admin HRD.' });
+    }
+  }
+
+  if (!gasUrl || !apiSecret) {
+    return res.status(500).json({ ok: false, error: 'GAS_WEBAPP_URL atau API_SECRET_KEY belum diatur di Vercel.' });
+  }
+
+  // 4. Teruskan Permintaan ke Google Apps Script dengan Injeksi API_SECRET_KEY
+  try {
+    const forwardPayload = { ...body, secret: apiSecret };
+    delete forwardPayload.pin;
+
+    const gasRes = await fetch(gasUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(forwardPayload),
+      redirect: 'follow'
+    });
+
+    const rawText = await gasRes.text();
+    let json;
+    try {
+      json = JSON.parse(rawText);
+    } catch {
+      return res.status(502).json({
+        ok: false,
+        error: 'Respon Google Apps Script bukan JSON valid. Pastikan Web App sudah di-deploy ulang dengan akses Anyone.'
+      });
+    }
+
+    return res.status(200).json(json);
+  } catch (err) {
+    return res.status(502).json({
+      ok: false,
+      error: 'Gagal menghubungi backend Google Apps Script: ' + err.message
+    });
+  }
+};
