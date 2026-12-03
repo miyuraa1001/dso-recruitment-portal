@@ -30,12 +30,15 @@ export async function validatePdfFile(file) {
  * Mengunggah file PDF dalam potongan 512 KB ke backend melalui /api/proxy.
  * @param {File} file
  * @param {string | null} revisionToken
+ * @param {(pct: number) => void} [onProgress]
  * @returns {Promise<string>} uploadId yang siap dikirim pada submitCandidate
  */
-export async function uploadPdfInChunks(file, revisionToken) {
+export async function uploadPdfInChunks(file, revisionToken, onProgress) {
   const options = {
     genericErrorMessage: 'Permintaan tidak dapat diproses. Hubungi petugas rekrutmen.'
   };
+
+  if (typeof onProgress === 'function') onProgress(5);
 
   const init = await callProxy(
     'beginUpload',
@@ -54,6 +57,10 @@ export async function uploadPdfInChunks(file, revisionToken) {
       },
       options
     );
+    if (typeof onProgress === 'function') {
+      const pct = Math.min(95, Math.round(((offset + slice.length) / file.size) * 90) + 5);
+      onProgress(pct);
+    }
   }
 
   return init.uploadId;

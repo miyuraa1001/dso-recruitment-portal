@@ -15,110 +15,250 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
 
-  <!-- Vendor & Stylesheets -->
+  <!-- Typography (Plus Jakarta Sans & Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Vendor & Modular Stylesheets -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <link rel="stylesheet" href="/src/styles/tokens.css">
   <link rel="stylesheet" href="/src/styles/hrd-portal.css">
 </head>
 <body>
-  <!-- Corporate Header -->
+  <!-- Corporate Sticky Header -->
   <header>
     <div class="topbar">
-      <div class="brand">ASTRA<small>International</small></div>
-      <div class="brand daihatsu">DAIHATSU<small>Sales Operation (DSO)</small></div>
+      <div class="hrd-brands">
+        <div class="hrd-brand-item">
+          <svg width="32" height="20" viewBox="0 0 64 40" fill="none" aria-hidden="true">
+            <path d="M4 4h46L18 19 4 34V4Z" fill="#0d52b8"/>
+            <path d="M4 34C18 22 35 16 56 14 39 20 22 26 4 34Z" fill="#63a4f5"/>
+          </svg>
+          <div class="brand">ASTRA<small>International</small></div>
+        </div>
+        <div class="hrd-brand-item daihatsu">
+          <svg width="28" height="19" viewBox="0 0 48 32" fill="none" aria-hidden="true">
+            <rect width="48" height="32" rx="4" fill="#d71920"/>
+            <path d="M9 7h19c8 0 13 4 13 9s-5 9-13 9H9l11-9-11-9Zm13 5 6 4-6 4h5c4 0 7-1.6 7-4s-3-4-7-4h-5Z" fill="#ffffff"/>
+          </svg>
+          <div class="brand" style="color:#d71920;">DAIHATSU<small>Sales Operation (DSO)</small></div>
+        </div>
+      </div>
       <div class="product">
         <h1>E-PKB DSO</h1>
         <small>Portal Internal Admin HRD</small>
       </div>
-      <div class="portal-badge">
-        <span class="badge-pill">Admin HRD</span>
+      <div class="portal-actions">
+        <span class="role-chip">Admin HRD</span>
         <button id="btnInstallApp" type="button" class="btn btn-primary btn-sm" hidden title="Pasang aplikasi E-PKB HRD di Desktop atau HP">
-          ⬇ Install App
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Install App
         </button>
-        <button id="btnLogout" type="button" class="btn btn-secondary btn-sm" hidden>Keluar</button>
+        <button id="btnLogout" type="button" class="btn btn-secondary btn-sm" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Login Screen -->
-  <main id="loginView" class="flex-1 flex items-center justify-center p-5">
-    <div class="card w-full max-w-md p-7">
-      <div class="mb-5 pb-4 border-b border-slate-200">
-        <h2 class="text-xl font-bold text-[#10254b] m-0">Login Admin HRD</h2>
-        <p class="text-xs text-slate-500 mt-1">
-          Masukkan PIN / Password HRD untuk mengakses data kandidat, menerbitkan link revisi, dan mengunduh paket <code>.ZIP</code>.
+  <!-- ==================== VIEW 1: LOGIN ADMIN HRD ==================== -->
+  <main id="loginView" class="login-stage">
+    <div class="login-card">
+      <div class="text-center mb-6">
+        <div class="login-emblem">
+          <img src="/assets/icons/hrd-icon-192.png" alt="Logo E-PKB DSO">
+        </div>
+        <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-[#0754c7] bg-[#eef4ff] px-3 py-1 rounded-full mb-2">
+          Akses Terproteksi · Internal HRD
+        </span>
+        <h2 class="text-xl font-extrabold text-[#10254b] m-0">Masuk ke Portal HRD</h2>
+        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+          Monitoring data kandidat, penerbitan tautan revisi 24 jam, dan pengunduhan berkas PKB resmi (<code>.ZIP</code>).
         </p>
       </div>
+
       <form id="loginForm" class="space-y-4">
         <div>
-          <label for="pinInput" class="block text-xs font-semibold text-slate-700 mb-1.5">PIN / Password Admin HRD</label>
-          <input id="pinInput" type="password" class="input text-center tracking-widest text-base" placeholder="••••••••" required autocomplete="current-password">
+          <label for="pinInput" class="block text-xs font-bold text-slate-700 mb-1.5">PIN / Password Admin HRD</label>
+          <div class="pin-wrap">
+            <input id="pinInput" type="password" class="input pr-11 text-sm tracking-widest" placeholder="Masukkan PIN Admin" required autocomplete="current-password">
+            <button id="btnTogglePin" type="button" class="pin-toggle" aria-label="Tampilkan atau sembunyikan PIN" title="Tampilkan PIN">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
-        <p id="loginError" class="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5 hidden"></p>
-        <button id="btnLogin" type="submit" class="btn btn-primary w-full py-2.5">Masuk ke Portal HRD</button>
+
+        <p id="loginError" class="text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg p-3 hidden"></p>
+
+        <button id="btnLogin" type="submit" class="btn btn-primary w-full py-3 text-sm">
+          Masuk ke Dashboard
+        </button>
       </form>
+
+      <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-2 text-[11px] text-slate-400">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Sesi terenkripsi · Berlaku 8 jam</span>
+      </div>
     </div>
   </main>
 
-  <!-- Main Dashboard -->
-  <main id="dashboardView" class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-7 py-6 space-y-5" hidden>
-    <!-- Toolbar, Status Tabs & Filters -->
-    <div class="card p-5">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-        <div>
-          <h2 class="text-xl font-bold text-[#10254b] m-0">Dashboard Monitoring Pelamar</h2>
-          <p class="text-xs text-slate-500 mt-1">
-            Verifikasi berkas kandidat, terbitkan tautan revisi 24 jam, lengkapi data kepegawaian (opsional), dan unduh paket <code>.ZIP</code>.
-          </p>
+  <!-- ==================== VIEW 2: DASHBOARD ADMIN HRD ==================== -->
+  <div id="dashboardView" class="hrd-shell" hidden>
+    <!-- Left Sidebar -->
+    <aside class="hrd-sidebar">
+      <div class="side-profile">
+        <img src="/assets/icons/hrd-icon-192.png" alt="E-PKB DSO">
+        <div class="min-w-0">
+          <div class="text-sm font-extrabold text-[#10254b] truncate">E-PKB DSO</div>
+          <div class="text-[11px] text-slate-500 truncate">Recruitment Control</div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btnRefresh" type="button" class="btn btn-secondary">↻ Refresh Data</button>
-          <button id="btnBulkZip" type="button" class="btn btn-danger" disabled>
-            ⬇ Bulk Download .ZIP (<span id="selectedCount">0</span>)
+      </div>
+
+      <div>
+        <div class="side-section-label">Filter Status Berkas</div>
+        <div class="side-nav" id="statusTabs">
+          <button type="button" class="tab-btn active" data-status="ALL">
+            <span class="tab-label"><i class="dot dot-all"></i>Semua Kandidat</span>
+            <span class="tab-count" id="cnt-ALL">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-status="Baru Masuk">
+            <span class="tab-label"><i class="dot dot-baru"></i>Baru Masuk</span>
+            <span class="tab-count" id="cnt-Baru Masuk">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-status="Perlu Revisi">
+            <span class="tab-label"><i class="dot dot-revisi"></i>Perlu Revisi</span>
+            <span class="tab-count" id="cnt-Perlu Revisi">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-status="Siap Cetak">
+            <span class="tab-label"><i class="dot dot-siap"></i>Siap Cetak</span>
+            <span class="tab-count" id="cnt-Siap Cetak">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-status="Sudah Diunduh">
+            <span class="tab-label"><i class="dot dot-unduh"></i>Sudah Diunduh</span>
+            <span class="tab-count" id="cnt-Sudah Diunduh">0</span>
           </button>
         </div>
       </div>
 
-      <!-- Status Tabs -->
-      <div class="flex flex-wrap items-center gap-1.5 pt-4 pb-3" id="statusTabs">
-        <button type="button" class="tab-btn active" data-status="ALL">
-          Semua <span class="tab-count" id="cnt-ALL">0</span>
+      <!-- Quick Copy Link Kandidat -->
+      <div class="side-share-card">
+        <div class="text-xs font-bold text-[#10254b] mb-1">Bagikan Form Kandidat</div>
+        <p class="text-[11px] text-slate-600 leading-relaxed mb-3">
+          Salin tautan publik pengisian E-PKB untuk dikirimkan ke pelamar baru.
+        </p>
+        <button id="btnCopyCandidateLink" data-copy-candidate-link type="button" class="btn btn-secondary btn-sm w-full">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="copyCandidateText" data-copy-candidate-label>Salin Link Formulir</span>
         </button>
-        <button type="button" class="tab-btn" data-status="Baru Masuk">
-          Baru Masuk <span class="tab-count" id="cnt-Baru Masuk">0</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="hrd-main">
+      <!-- Page Title & Primary Actions -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+        <div>
+          <h2 class="text-2xl font-extrabold text-[#10254b] tracking-tight m-0">Monitoring Pelamar PKB</h2>
+          <p class="text-xs text-slate-500 mt-1">
+            Kelola verifikasi dokumen, terbitkan tautan revisi, lengkapi kolom HRD, dan unduh paket <code>.ZIP</code> resmi.
+            <span id="lastSynced" class="inline-block ml-1 text-slate-400"></span>
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" data-copy-candidate-link class="btn btn-secondary mobile-share-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-copy-candidate-label>Link Form</span>
+          </button>
+          <button id="btnRefresh" type="button" class="btn btn-secondary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Refresh Data
+          </button>
+          <button id="btnBulkZip" type="button" class="btn btn-danger" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Bulk Download .ZIP (<span id="selectedCount">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Metric Cards -->
+      <div class="kpi-grid">
+        <button type="button" class="kpi-card" data-kpi-status="ALL">
+          <div class="kpi-head">
+            <span>Total Pelamar</span>
+            <span class="kpi-icon bg-[#e6f0fc] text-[#0754c7]">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpiTotal">0</div>
+          <div class="kpi-sub">Semua data di DB_KANDIDAT</div>
         </button>
-        <button type="button" class="tab-btn" data-status="Perlu Revisi">
-          Perlu Revisi <span class="tab-count" id="cnt-Perlu Revisi">0</span>
+
+        <button type="button" class="kpi-card" data-kpi-status="Baru Masuk">
+          <div class="kpi-head">
+            <span>Baru Masuk</span>
+            <span class="kpi-icon bg-blue-100 text-blue-700">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </span>
+          </div>
+          <div class="kpi-value text-[#0754c7]" id="kpiBaru">0</div>
+          <div class="kpi-sub">Menunggu verifikasi HRD</div>
         </button>
-        <button type="button" class="tab-btn" data-status="Siap Cetak">
-          Siap Cetak <span class="tab-count" id="cnt-Siap Cetak">0</span>
+
+        <button type="button" class="kpi-card" data-kpi-status="Perlu Revisi">
+          <div class="kpi-head">
+            <span>Perlu Revisi</span>
+            <span class="kpi-icon bg-amber-100 text-amber-700">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </span>
+          </div>
+          <div class="kpi-value text-amber-600" id="kpiRevisi">0</div>
+          <div class="kpi-sub">Menunggu perbaikan kandidat</div>
         </button>
-        <button type="button" class="tab-btn" data-status="Sudah Diunduh">
-          Sudah Diunduh <span class="tab-count" id="cnt-Sudah Diunduh">0</span>
+
+        <button type="button" class="kpi-card" data-kpi-status="Sudah Diunduh">
+          <div class="kpi-head">
+            <span>Siap &amp; Diunduh</span>
+            <span class="kpi-icon bg-emerald-100 text-emerald-700">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </span>
+          </div>
+          <div class="kpi-value text-emerald-700" id="kpiSelesai">0</div>
+          <div class="kpi-sub">Siap cetak / sudah diunduh ZIP</div>
         </button>
       </div>
 
-      <!-- Search & Date Range -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2">
-        <div class="md:col-span-6">
-          <input id="searchInput" type="search" class="input" placeholder="Cari Nama, NIK (16 digit), atau Posisi...">
+      <!-- Search & Date Filter Toolbar -->
+      <div class="filter-bar">
+        <div>
+          <label for="searchInput" class="filter-label">Pencarian Cepat</label>
+          <div class="search-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="searchInput" type="search" class="input input-with-icon" placeholder="Cari Nama lengkap, NIK (16 digit), atau Posisi...">
+          </div>
         </div>
-        <div class="md:col-span-3">
-          <input id="dateFrom" type="date" class="input" title="Dari tanggal">
+        <div>
+          <label for="dateFrom" class="filter-label">Dari Tanggal</label>
+          <input id="dateFrom" type="date" class="input">
         </div>
-        <div class="md:col-span-3">
-          <input id="dateTo" type="date" class="input" title="Sampai tanggal">
+        <div>
+          <label for="dateTo" class="filter-label">Sampai Tanggal</label>
+          <input id="dateTo" type="date" class="input">
+        </div>
+        <div>
+          <button id="btnResetFilter" type="button" class="btn btn-secondary h-[38px] w-full">Reset</button>
         </div>
       </div>
 
-      <!-- Single / Bulk Queue Progress Bar -->
-      <div id="queueBox" class="mt-4 p-4 rounded-xl bg-[#10254b] text-white hidden">
-        <div class="flex items-center justify-between gap-3 text-xs font-semibold mb-2">
+      <!-- Single / Bulk Queue Progress Banner -->
+      <div id="queueBox" class="queue-banner hidden">
+        <div class="flex items-center justify-between gap-3 text-xs font-semibold mb-2.5">
           <span id="queueText">Memproses...</span>
           <div class="flex items-center gap-3">
-            <span id="queuePercent">0%</span>
-            <button id="btnCancelQueue" type="button" class="px-2.5 py-1 rounded bg-white/15 hover:bg-white/25 text-white text-[11px] hidden">
+            <span id="queuePercent" class="font-mono">0%</span>
+            <button id="btnCancelQueue" type="button" class="px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold hidden">
               Batalkan
             </button>
           </div>
@@ -127,107 +267,115 @@
           <div id="queueBar" class="h-full bg-[#38bdf8] transition-all duration-200" style="width:0%"></div>
         </div>
       </div>
-    </div>
 
-    <!-- Candidates Table -->
-    <div class="card overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead class="bg-[#f1f6fd] border-b border-slate-200 text-[#405474] font-semibold">
-            <tr>
-              <th class="p-3 w-10 text-center">
-                <input id="checkAll" type="checkbox" title="Pilih semua">
-              </th>
-              <th class="p-3">Waktu Submit</th>
-              <th class="p-3">Nama Lengkap</th>
-              <th class="p-3">NIK</th>
-              <th class="p-3">Posisi</th>
-              <th class="p-3">No. HP / Bank Saqu</th>
-              <th class="p-3">Status</th>
-              <th class="p-3 text-right">Aksi HRD</th>
-            </tr>
-          </thead>
-          <tbody id="tableBody" class="divide-y divide-slate-200 bg-white">
-            <tr>
-              <td colspan="8" class="p-8 text-center text-slate-400">Memuat data kandidat...</td>
-            </tr>
-          </tbody>
-        </table>
+      <!-- Data Table -->
+      <div class="table-panel">
+        <div class="table-scroll">
+          <table class="hrd-table">
+            <thead>
+              <tr>
+                <th class="w-11 text-center">
+                  <input id="checkAll" type="checkbox" title="Pilih semua pada halaman ini">
+                </th>
+                <th>Kandidat</th>
+                <th>NIK</th>
+                <th>Posisi</th>
+                <th>Kontak &amp; Bank Saqu</th>
+                <th>Status</th>
+                <th class="text-right">Aksi HRD</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr>
+                <td colspan="7" class="p-10 text-center text-slate-400">Memuat data kandidat...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
-  </main>
+    </main>
+  </div>
 
-  <!-- Modal: Data Internal Kepegawaian HRD -->
+  <!-- ==================== MODAL: DATA INTERNAL HRD ==================== -->
   <div id="hrdModal" class="modal-bg" hidden>
-    <div class="card w-full max-w-xl p-6 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
+    <div class="modal-card max-w-xl">
+      <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-200">
         <div>
-          <h3 class="text-base font-bold text-[#10254b] m-0">Data Internal Kepegawaian HRD (Opsional)</h3>
+          <h3 class="text-base font-extrabold text-[#10254b] m-0">Data Internal Kepegawaian HRD</h3>
           <p id="hrdModalSub" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
-        <button type="button" data-close-hrd class="text-slate-400 hover:text-slate-700 text-lg font-bold" aria-label="Tutup">✕</button>
+        <button type="button" data-close-hrd class="btn btn-ghost btn-xs text-slate-500" aria-label="Tutup">✕</button>
       </div>
+
       <form id="hrdForm" class="mt-4 space-y-4">
         <input type="hidden" id="hrdCandidateId">
+        <p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-3">
+          Kolom berikut bersifat <strong>opsional</strong> — isi sesuai kebijakan cabang sebelum mengunduh cetakan PDF, atau biarkan kosong.
+        </p>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label for="f_noTes" class="block text-xs font-semibold text-slate-700 mb-1">No. Tes (FLK Y4)</label>
+            <label for="f_noTes" class="block text-xs font-bold text-slate-700 mb-1">No. Tes (FLK Y4)</label>
             <input id="f_noTes" type="text" class="input" placeholder="TES-001">
           </div>
           <div>
-            <label for="f_npk" class="block text-xs font-semibold text-slate-700 mb-1">NPK / NRP (DPA & PDK)</label>
+            <label for="f_npk" class="block text-xs font-bold text-slate-700 mb-1">NPK / NRP (DPA &amp; PDK)</label>
             <input id="f_npk" type="text" class="input" placeholder="NPK Karyawan">
           </div>
           <div>
-            <label for="f_kodePt" class="block text-xs font-semibold text-slate-700 mb-1">Kode PT / Cabang (DPA AM10)</label>
+            <label for="f_kodePt" class="block text-xs font-bold text-slate-700 mb-1">Kode PT / Cabang (DPA AM10)</label>
             <input id="f_kodePt" type="text" class="input" placeholder="AI-DSO / Nama Cabang">
           </div>
           <div>
-            <label for="f_noFormPdk" class="block text-xs font-semibold text-slate-700 mb-1">No. Form PDK (AE4)</label>
+            <label for="f_noFormPdk" class="block text-xs font-bold text-slate-700 mb-1">No. Form PDK (AE4)</label>
             <input id="f_noFormPdk" type="text" class="input" placeholder="/HR/AI-DSO">
           </div>
           <div>
-            <label for="f_tglMasuk" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Masuk Perusahaan</label>
+            <label for="f_tglMasuk" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Masuk Perusahaan</label>
             <input id="f_tglMasuk" type="date" class="input">
           </div>
           <div>
-            <label for="f_tglDpa" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Kepesertaan DPA</label>
+            <label for="f_tglDpa" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kepesertaan DPA</label>
             <input id="f_tglDpa" type="date" class="input">
           </div>
           <div class="sm:col-span-2">
-            <label for="f_gajiDpa" class="block text-xs font-semibold text-slate-700 mb-1">Gaji Pokok DPA (Rp)</label>
+            <label for="f_gajiDpa" class="block text-xs font-bold text-slate-700 mb-1">Gaji Pokok DPA (Rp)</label>
             <input id="f_gajiDpa" type="text" class="input" placeholder="Contoh: 4.500.000">
           </div>
         </div>
+
         <p id="hrdFormMsg" class="text-xs hidden"></p>
-        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
-          <button type="button" data-close-hrd class="btn btn-secondary">Tutup</button>
-          <button id="btnSaveHrd" type="submit" class="btn btn-primary">Simpan & Tandai Siap Cetak</button>
+
+        <div class="flex justify-end gap-2 pt-3.5 border-t border-slate-200">
+          <button type="button" data-close-hrd class="btn btn-secondary">Batal</button>
+          <button id="btnSaveHrd" type="submit" class="btn btn-primary">Simpan &amp; Tandai Siap Cetak</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal: Link Revisi 24 Jam -->
+  <!-- ==================== MODAL: LINK REVISI 24 JAM ==================== -->
   <div id="revModal" class="modal-bg" hidden>
-    <div class="card w-full max-w-lg p-6">
-      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
+    <div class="modal-card max-w-lg">
+      <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-200">
         <div>
-          <h3 class="text-base font-bold text-[#10254b] m-0">Link Revisi Kandidat (Berlaku 24 Jam)</h3>
+          <h3 class="text-base font-extrabold text-[#10254b] m-0">Link Revisi Kandidat (24 Jam)</h3>
           <p id="revModalSub" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
-        <button type="button" data-close-rev class="text-slate-400 hover:text-slate-700 text-lg font-bold" aria-label="Tutup">✕</button>
+        <button type="button" data-close-rev class="btn btn-ghost btn-xs text-slate-500" aria-label="Tutup">✕</button>
       </div>
-      <div class="mt-4 space-y-3">
-        <p class="text-xs text-slate-600">
-          Status kandidat telah diubah menjadi <strong>Perlu Revisi</strong>. Kirimkan tautan sekali pakai ini ke kandidat:
+
+      <div class="mt-4 space-y-3.5">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Status kandidat telah diubah menjadi <strong>Perlu Revisi</strong>. Kirimkan tautan sekali pakai berikut ke kandidat untuk memperbaiki data &amp; mengunggah ulang PDF:
         </p>
         <div class="flex gap-2">
           <input id="revUrlInput" type="text" readonly class="input font-mono text-xs bg-slate-50">
           <button id="btnCopyRev" type="button" class="btn btn-primary shrink-0">Salin</button>
         </div>
-        <p id="revCopyNotice" class="text-xs text-emerald-700 font-semibold hidden">✓ Tautan berhasil disalin ke clipboard.</p>
-        <div class="flex justify-between items-center pt-3 border-t border-slate-200">
+        <p id="revCopyNotice" class="text-xs text-emerald-700 font-semibold hidden">✓ Tautan revisi berhasil disalin ke clipboard.</p>
+
+        <div class="flex justify-between items-center pt-3.5 border-t border-slate-200">
           <a id="btnWaRev" href="#" target="_blank" rel="noopener" class="btn btn-secondary text-emerald-700 border-emerald-300">
             Kirim via WhatsApp
           </a>
@@ -237,18 +385,18 @@
     </div>
   </div>
 
-  <!-- Modal: Panduan Install PWA di iOS Safari -->
+  <!-- ==================== MODAL: PANDUAN INSTALL iOS ==================== -->
   <div id="iosInstallModal" class="modal-bg" hidden>
-    <div class="card w-full max-w-sm p-6">
-      <div class="flex items-center gap-3 pb-3 border-b border-slate-200">
+    <div class="modal-card max-w-sm">
+      <div class="flex items-center gap-3 pb-3.5 border-b border-slate-200">
         <img src="/assets/icons/hrd-icon-192.png" alt="Logo E-PKB DSO" class="w-12 h-12 rounded-xl border border-slate-200">
         <div class="flex-1">
-          <h3 class="text-sm font-bold text-[#10254b] m-0">Pasang E-PKB HRD di iPhone / iPad</h3>
+          <h3 class="text-sm font-extrabold text-[#10254b] m-0">Pasang E-PKB HRD di iPhone / iPad</h3>
           <p class="text-xs text-slate-500 mt-0.5">Akses langsung dari Layar Utama</p>
         </div>
-        <button type="button" data-close-ios class="text-slate-400 hover:text-slate-700 text-lg font-bold" aria-label="Tutup">✕</button>
+        <button type="button" data-close-ios class="btn btn-ghost btn-xs text-slate-500" aria-label="Tutup">✕</button>
       </div>
-      <ol class="mt-4 space-y-2.5 text-xs text-slate-700 list-decimal pl-4">
+      <ol class="mt-4 space-y-2.5 text-xs text-slate-700 list-decimal pl-4 leading-relaxed">
         <li>Ketuk tombol <strong>Bagikan (Share ⎋)</strong> di bar bawah browser Safari.</li>
         <li>Gulir ke bawah lalu pilih <strong>Tambahkan ke Layar Utama (Add to Home Screen)</strong>.</li>
         <li>Ketuk <strong>Tambah (Add)</strong> di pojok kanan atas. Ikon aplikasi <strong>E-PKB HRD</strong> langsung muncul di layar utama Anda.</li>
@@ -259,7 +407,7 @@
     </div>
   </div>
 
-  <footer class="text-center text-xs text-slate-500 py-5">E-PKB DSO · Portal Internal Admin HRD v2.1</footer>
+  <footer class="text-center text-xs text-slate-400 py-4">E-PKB DSO · Portal Internal Admin HRD v2.1</footer>
 
   <!-- HRD Portal Entry Point (ES Module) -->
   <script type="module" src="/src/hrd/main.js"></script>

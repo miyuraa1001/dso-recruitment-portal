@@ -1,6 +1,6 @@
 /**
  * HRD Portal Main Controller
- * Mengelola autentikasi, monitoring pelamar, filter status/tanggal,
+ * Mengelola autentikasi, monitoring pelamar, KPI summary, filter status/tanggal,
  * penerbitan link revisi 24 jam, input kolom internal HRD, dan antrean ZIP.
  */
 
@@ -39,20 +39,22 @@ function logout() {
 }
 
 // =========================================================================
-// DATA LOADING, COUNTS & FILTERING
+// DATA LOADING, KPI COUNTERS & FILTERING
 // =========================================================================
 
 async function loadCandidates() {
   $('tableBody').innerHTML =
-    '<tr><td colspan="8" class="p-8 text-center text-slate-500">Memuat data kandidat dari Spreadsheet...</td></tr>';
+    '<tr><td colspan="7" class="p-10 text-center text-slate-500">Memuat data kandidat dari Spreadsheet...</td></tr>';
 
   try {
     const res = await callHrdApi('listCandidates', {}, { onUnauthorized: logout });
     state.allCandidates = Array.isArray(res.data) ? res.data : [];
+    const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    $('lastSynced').textContent = `· Diperbarui ${nowTime}`;
     updateStatusCounts();
     applyFilters();
   } catch (err) {
-    $('tableBody').innerHTML = `<tr><td colspan="8" class="p-8 text-center text-red-600">${escapeHtml(err.message)}</td></tr>`;
+    $('tableBody').innerHTML = `<tr><td colspan="7" class="p-10 text-center text-red-600">${escapeHtml(err.message)}</td></tr>`;
   }
 }
 
@@ -76,6 +78,19 @@ function updateStatusCounts() {
     const el = $(`cnt-${status}`);
     if (el) el.textContent = count;
   }
+
+  $('kpiTotal').textContent = counts.ALL;
+  $('kpiBaru').textContent = counts['Baru Masuk'];
+  $('kpiRevisi').textContent = counts['Perlu Revisi'];
+  $('kpiSelesai').textContent = counts['Siap Cetak'] + counts['Sudah Diunduh'];
+}
+
+function setActiveStatus(status) {
+  state.activeStatus = status;
+  $('statusTabs')
+    .querySelectorAll('.tab-btn')
+    .forEach((btn) => btn.classList.toggle('active', btn.dataset.status === status));
+  applyFilters();
 }
 
 function applyFilters() {
@@ -112,6 +127,14 @@ function applyFilters() {
 // TABLE RENDERING & SELECTION STATE
 // =========================================================================
 
+function getInitials(name) {
+  const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return String(parts[0] || '?').slice(0, 2).toUpperCase();
+}
+
 function renderStatusBadge(status) {
   const label = status || 'Baru Masuk';
   const variant =
@@ -137,8 +160,17 @@ function renderTable() {
   const tbody = $('tableBody');
 
   if (!state.filteredCandidates.length) {
-    tbody.innerHTML =
-      '<tr><td colspan="8" class="p-8 text-center text-slate-400">Tidak ada data kandidat yang sesuai filter.</td></tr>';
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" class="py-12 px-6 text-center">
+          <div class="inline-flex flex-col items-center gap-2 text-slate-400">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="text-slate-300" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span class="text-sm font-semibold text-slate-500">Belum ada kandidat yang cocok</span>
+            <span class="text-xs text-slate-400">Ubah filter pencarian/status atau klik <strong>Refresh Data</strong> untuk memuat ulang.</span>
+          </div>
+        </td>
+      </tr>
+    `;
     syncSelectionUI();
     return;
   }
@@ -148,25 +180,41 @@ function renderTable() {
       const id = escapeHtml(candidate.id);
       const checked = state.selectedIds.has(candidate.id) ? 'checked' : '';
       const disabledAttr = state.isDownloading ? 'disabled' : '';
+      const initials = escapeHtml(getInitials(candidate.nama));
 
       return `
-        <tr class="hover:bg-slate-50/80 transition">
-          <td class="p-3 text-center">
+        <tr>
+          <td class="text-center">
             <input type="checkbox" class="row-check" data-id="${id}" ${checked}>
           </td>
-          <td class="p-3 text-slate-500 whitespace-nowrap">${escapeHtml(candidate.timestamp || '-')}</td>
-          <td class="p-3 font-semibold text-[#10254b]">${escapeHtml(candidate.nama || '-')}</td>
-          <td class="p-3 font-mono text-[11px] text-slate-600">${escapeHtml(candidate.nik || '-')}</td>
-          <td class="p-3 text-slate-700">${escapeHtml(candidate.posisi || '-')}</td>
-          <td class="p-3 text-slate-600">
-            <div>${escapeHtml(candidate.hp || '-')}</div>
-            <div class="text-[11px] text-slate-400 font-mono">Saqu: ${escapeHtml(candidate.rekening || '-')}</div>
+          <td>
+            <div class="flex items-center gap-3">
+              <div class="avatar-circle">${initials}</div>
+              <div class="min-w-0">
+                <div class="font-bold text-[#10254b] truncate">${escapeHtml(candidate.nama || '-')}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(candidate.timestamp || '-')}</div>
+              </div>
+            </div>
           </td>
-          <td class="p-3">${renderStatusBadge(candidate.status)}</td>
-          <td class="p-3 text-right whitespace-nowrap space-x-1">
-            <button type="button" class="btn btn-secondary btn-sm" data-action="open-hrd" data-id="${id}" title="Lengkapi data internal HRD">Data HRD</button>
-            <button type="button" class="btn btn-secondary btn-sm text-amber-700 border-amber-300" data-action="create-revision" data-id="${id}" title="Buat link revisi 24 jam">Link Revisi</button>
-            <button type="button" class="btn btn-primary btn-sm" data-action="download-zip" data-id="${id}" ${disabledAttr}>⬇ .ZIP</button>
+          <td data-label="NIK">
+            <span class="font-mono text-[11.5px] text-slate-600 bg-slate-100 px-2 py-1 rounded">
+              ${escapeHtml(candidate.nik || '-')}
+            </span>
+          </td>
+          <td data-label="Posisi"><span class="pos-chip">${escapeHtml(candidate.posisi || '-')}</span></td>
+          <td data-label="Kontak">
+            <div class="text-right md:text-left">
+              <div class="font-medium text-slate-700">${escapeHtml(candidate.hp || '-')}</div>
+              <div class="text-[11px] text-slate-400 font-mono">Bank Saqu: ${escapeHtml(candidate.rekening || '-')}</div>
+            </div>
+          </td>
+          <td data-label="Status">${renderStatusBadge(candidate.status)}</td>
+          <td class="text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" class="btn btn-secondary btn-xs" data-action="open-hrd" data-id="${id}" title="Lengkapi data internal HRD">Data HRD</button>
+              <button type="button" class="btn btn-icon-amber btn-xs" data-action="create-revision" data-id="${id}" title="Terbitkan link revisi 24 jam">Link Revisi</button>
+              <button type="button" class="btn btn-primary btn-xs" data-action="download-zip" data-id="${id}" ${disabledAttr}>⬇ .ZIP</button>
+            </div>
           </td>
         </tr>
       `;
@@ -204,6 +252,12 @@ function closeHrdModal() {
 
 function closeRevModal() {
   $('revModal').hidden = true;
+}
+
+function closeAllModals() {
+  $('hrdModal').hidden = true;
+  $('revModal').hidden = true;
+  $('iosInstallModal').hidden = true;
 }
 
 async function handleCreateRevision(candidateId) {
@@ -320,6 +374,14 @@ async function handleBulkDownload() {
 // =========================================================================
 
 function bindEvents() {
+  // Show/Hide PIN toggle
+  $('btnTogglePin').addEventListener('click', () => {
+    const input = $('pinInput');
+    input.type = input.type === 'password' ? 'text' : 'password';
+    input.focus();
+  });
+
+  // Login Form
   $('loginForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     const errEl = $('loginError');
@@ -332,6 +394,7 @@ function bindEvents() {
       const res = await callHrdApi('adminLogin', { pin: $('pinInput').value.trim() });
       setSessionToken(res.token);
       $('pinInput').value = '';
+      $('pinInput').type = 'password';
       showAuthView(true);
       await loadCandidates();
     } catch (err) {
@@ -339,7 +402,7 @@ function bindEvents() {
       errEl.classList.remove('hidden');
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Masuk ke Portal HRD';
+      btn.textContent = 'Masuk ke Dashboard';
     }
   });
 
@@ -350,6 +413,35 @@ function bindEvents() {
     state.queueCancelled = true;
   });
 
+  // Copy public candidate form URL in 1 click (Desktop Sidebar & Mobile Toolbar)
+  document.querySelectorAll('[data-copy-candidate-link]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const candidateUrl = `${location.origin}/`;
+      const label = btn.querySelector('[data-copy-candidate-label]') || $('copyCandidateText');
+      const prevText = label ? label.textContent : '';
+      try {
+        await navigator.clipboard.writeText(candidateUrl);
+      } catch {
+        prompt('Salin tautan formulir kandidat:', candidateUrl);
+      }
+      if (label) {
+        label.textContent = '✓ Tersalin!';
+        setTimeout(() => {
+          label.textContent = prevText;
+        }, 2000);
+      }
+    });
+  });
+
+  // Reset Filter
+  $('btnResetFilter').addEventListener('click', () => {
+    $('searchInput').value = '';
+    $('dateFrom').value = '';
+    $('dateTo').value = '';
+    setActiveStatus('ALL');
+  });
+
+  // Checkbox Select All
   $('checkAll').addEventListener('change', (event) => {
     for (const candidate of state.filteredCandidates) {
       if (event.target.checked) state.selectedIds.add(candidate.id);
@@ -376,24 +468,34 @@ function bindEvents() {
     else if (action === 'download-zip') handleDownloadSingle(id);
   });
 
-  // Filter status tabs, pencarian & tanggal
+  // Sidebar status tabs & KPI cards quick-filter
   $('statusTabs').querySelectorAll('.tab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      $('statusTabs').querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.activeStatus = btn.dataset.status;
-      applyFilters();
-    });
+    btn.addEventListener('click', () => setActiveStatus(btn.dataset.status));
+  });
+
+  document.querySelectorAll('.kpi-card[data-kpi-status]').forEach((card) => {
+    card.addEventListener('click', () => setActiveStatus(card.dataset.kpiStatus));
   });
 
   $('searchInput').addEventListener('input', applyFilters);
   $('dateFrom').addEventListener('change', applyFilters);
   $('dateTo').addEventListener('change', applyFilters);
 
-  // Modal HRD Internal Data
+  // Modal close handlers (button, backdrop click, Escape key)
   document.querySelectorAll('[data-close-hrd]').forEach((el) => el.addEventListener('click', closeHrdModal));
   document.querySelectorAll('[data-close-rev]').forEach((el) => el.addEventListener('click', closeRevModal));
 
+  ['hrdModal', 'revModal', 'iosInstallModal'].forEach((id) => {
+    $(id).addEventListener('click', (event) => {
+      if (event.target === $(id)) $(id).hidden = true;
+    });
+  });
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeAllModals();
+  });
+
+  // HRD Internal Data Save
   $('hrdForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     const btn = $('btnSaveHrd');

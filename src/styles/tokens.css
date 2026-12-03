@@ -5,26 +5,44 @@
 
 :root {
   --blue: #0754c7;
-  --navy: #10254b;
-  --line: #dce5f0;
+  --blue-hover: #0544a6;
+  --blue-soft: #eef4ff;
+  --navy: #0c234b;
+  --line: #dfe7f2;
+  --line-strong: #cbd5e1;
   --surface: #ffffff;
-  --surface-subtle: #f1f6fd;
-  --bg-page: #edf3fa;
-  --text-primary: #152746;
-  --text-muted: #52617a;
+  --surface-subtle: #f5f8fd;
+  --bg-page: #eef3f9;
+  --text-primary: #102445;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
   --daihatsu-red: #d71920;
+  --emerald: #059669;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-sm: 0 2px 8px rgba(12, 35, 75, 0.05);
+  --shadow-md: 0 12px 34px rgba(12, 35, 75, 0.08);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--bg-page);
+  background: radial-gradient(circle at 10% 0%, #e5effd 0%, var(--bg-page) 45%, #edf2f8 100%);
   color: var(--text-primary);
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Plus Jakarta Sans", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 /* =========================================================================
@@ -33,7 +51,9 @@ body {
 
 header {
   padding: 0;
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: var(--navy);
   border-bottom: 1px solid var(--line);
   position: sticky;
@@ -46,45 +66,53 @@ header small {
 }
 
 .topbar {
-  max-width: 1440px;
+  max-width: 1360px;
   margin: auto;
   display: flex;
   align-items: center;
-  gap: 22px;
-  padding: 18px 28px;
+  gap: 20px;
+  padding: 15px 28px;
 }
 
 .brand {
   font-weight: 800;
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1.1;
-  color: #124a96;
+  letter-spacing: -0.02em;
+  color: #104996;
 }
 
 .brand small {
   display: block;
   font-weight: 500;
   font-size: 11px;
+  letter-spacing: 0;
+  margin-top: 2px;
 }
 
 .daihatsu {
   color: var(--daihatsu-red);
-  border-left: 1px solid #ccd6e4;
-  padding-left: 22px;
+  border-left: 1px solid #d5dfec;
+  padding-left: 20px;
 }
 
 .product {
-  border-left: 1px solid #ccd6e4;
-  padding-left: 22px;
+  border-left: 1px solid #d5dfec;
+  padding-left: 20px;
 }
 
 .product h1 {
-  font-size: 21px;
-  font-weight: 700;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   margin: 0;
   color: var(--navy);
+  line-height: 1.2;
 }
 
 .product small {
-  font-size: 12px;
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  margin-top: 1px;
 }
