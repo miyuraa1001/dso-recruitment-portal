@@ -78,7 +78,7 @@ export const STEP_GUIDES = [
   ],
   [
     'Isi riwayat pendidikan terakhir (SMA/Dipl./S1) secara akurat.',
-    'Cantumkan kursus atau pelatihan relevan jika pernah mengikuti.',
+    'Cantumkan kursus atau pelatihan relevan (isi "-" jika belum pernah mengikuti).',
     'Pilih tingkat penguasaan bahasa lisan dan tulisan secara jujur.',
     'Gunakan format tahun 4 digit (contoh: 2022).'
   ],
@@ -86,12 +86,12 @@ export const STEP_GUIDES = [
     'Isi pengalaman kerja mulai dari perusahaan terbaru (maks. 5).',
     'Pilih 3 prioritas bidang pekerjaan yang berbeda satu sama lain.',
     'Tulis ekspektasi gaji dalam angka penuh tanpa titik/koma.',
-    'Kosongkan pengalaman kerja jika Anda lulusan baru (fresh graduate).'
+    'Jika lulusan baru (fresh graduate), isi "-" pada kolom Perusahaan & Jabatan.'
   ],
   [
     'Sebutkan minimal 3 kelebihan (strong point) dan 3 kekurangan (weak point).',
     'Tulis gambaran diri secara jujur mengenai prinsip & target karier.',
-    'Cantumkan kenalan di Astra/DSO bila ada (kosongkan bila tidak ada).',
+    'Cantumkan organisasi, kenalan di Astra/DSO, & psikotes bila ada (isi "-" jika tidak ada).',
     'Periksa kembali ejaan sebelum ke langkah terakhir.'
   ],
   [
@@ -131,10 +131,22 @@ function reqStar(required) {
 }
 
 const UPPERCASE_FIELDS = new Set(['nama', 'panggilan', 'pemegang']);
+const AUTOCOMPLETE_MAP = {
+  nama: 'name',
+  panggilan: 'nickname',
+  email: 'email',
+  hp: 'tel',
+  telp: 'tel',
+  alamat: 'street-address',
+  kota: 'address-level2',
+  kodePos: 'postal-code',
+  tanggalLahir: 'bday'
+};
 
 function buildField(key, label, type = 'text', options = [], required = false, placeholder = '') {
   const upperCls = UPPERCASE_FIELDS.has(key) ? 'class="input-upper"' : '';
-  const baseAttrs = `id="${key}" name="${key}" ${upperCls} ${required ? 'required' : ''} ${placeholder ? `placeholder="${placeholder}"` : ''}`;
+  const autoAttr = `autocomplete="${AUTOCOMPLETE_MAP[key] || 'off'}"`;
+  const baseAttrs = `id="${key}" name="${key}" ${autoAttr} ${upperCls} ${required ? 'required' : ''} ${placeholder ? `placeholder="${placeholder}"` : ''}`;
 
   if (key === 'nik') {
     return `
@@ -195,18 +207,22 @@ function buildRowLabels(count, labelPrefix) {
   return Array.from({ length: count }, (_, idx) => `${labelPrefix} ${idx + 1}`);
 }
 
-function buildAccordionGroup(prefix, labels, fields, requiredRowIndexes = []) {
+function buildAccordionGroup(prefix, labels, fields, requiredRowIndexes = [], requiredKeySet = new Set()) {
   const reqSet = new Set(requiredRowIndexes);
   return labels
     .map((label, idx) => {
       const isRowReq = reqSet.has(idx);
-      const inputs = fields.map(([k, title, type, opts, placeholder]) =>
-        buildField(`${prefix}_${idx}_${k}`, title, type, opts, isRowReq, isRowReq ? (placeholder || '') : '')
-      );
-      const badge = isRowReq ? '<span class="req-star">*</span>' : '';
+      let hasAnyFieldReq = isRowReq;
+      const inputs = fields.map(([k, title, type, opts, placeholder]) => {
+        const fieldKey = `${prefix}_${idx}_${k}`;
+        const isFieldReq = isRowReq || requiredKeySet.has(fieldKey);
+        if (isFieldReq) hasAnyFieldReq = true;
+        return buildField(fieldKey, title, type, opts, isFieldReq, isFieldReq ? (placeholder || '') : '');
+      });
+      const badge = hasAnyFieldReq ? '<span class="req-star">*</span>' : '';
       return `
         <article>
-          <details ${idx === 0 || isRowReq ? 'open' : ''}>
+          <details ${idx === 0 || hasAnyFieldReq ? 'open' : ''}>
             <summary><span>${label}${badge}</span></summary>
             ${buildGrid(...inputs)}
           </details>
@@ -408,7 +424,8 @@ function buildPage4Experience() {
         ['gaji', 'Gaji', 'number', [], '0'],
         ['alasan', 'Alasan keluar', 'textarea', [], "Alasan pindah (isi '-' jika belum pernah)"]
       ],
-      []
+      [],
+      new Set(['kerja_0_perusahaan'])
     ),
     '<h3>Minat Pekerjaan &amp; Ekspektasi</h3>',
     buildGrid(

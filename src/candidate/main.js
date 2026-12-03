@@ -527,13 +527,21 @@ nextBtn.addEventListener('click', async () => {
   state.busy = true;
   renderStep();
   nextBtn.textContent = 'Mengunggah berkas 0%...';
+  setNotice('Sedang mengunggah 7 berkas dokumen ke server HRD Astra DSO... Mohon tunggu dan jangan tutup halaman ini.', 'info');
 
   try {
-    const uploads = await uploadAllDocuments(state.docFiles, revisionToken, ({ currentIndex, total, overallPct }) => {
-      nextBtn.textContent = `Mengunggah berkas ${currentIndex}/${total} (${overallPct}%)...`;
+    const uploads = await uploadAllDocuments(state.docFiles, revisionToken, ({ currentIndex, total, docKey, overallPct }) => {
+      const slot = DOCUMENT_SLOTS.find((s) => s.key === docKey);
+      const docName = slot ? slot.shortLabel : docKey;
+      nextBtn.textContent = `Mengunggah ${docName} (${currentIndex}/${total}) · ${overallPct}%`;
+      setNotice(
+        `Mengunggah berkas ${currentIndex} dari ${total} (${docName}) · ${overallPct}% — Mohon jangan tutup halaman ini.`,
+        'info'
+      );
     });
     nextBtn.textContent = 'Menyimpan formulir...';
-    await callProxy(
+    setNotice('Seluruh berkas terunggah. Menyimpan data formulir & tanda tangan ke server HRD Astra DSO...', 'info');
+    const submitRes = await callProxy(
       'submitCandidate',
       {
         data: serializeForm(),
@@ -551,10 +559,14 @@ nextBtn.addEventListener('click', async () => {
     signaturePad.clear();
     resetAllDocSlots();
     formEl.hidden = true;
+    setAutosaveVisible(false);
+    const clearDraftBtn = $('clear');
+    if (clearDraftBtn) clearDraftBtn.hidden = true;
     $('sideText').textContent = '7 dari 7 langkah (100%)';
     $('sideBar').style.width = '100%';
+    const regIdLine = submitRes?.id ? `\nID Registrasi: ${submitRes.id}` : '';
     setNotice(
-      '✓ Formulir berhasil dikirim.\nTerima kasih, data dan dokumen E-PKB Anda telah tersimpan untuk proses verifikasi tim HRD Astra DSO.',
+      `✓ Formulir berhasil dikirim.${regIdLine}\nTerima kasih, data dan dokumen E-PKB Anda telah tersimpan untuk proses verifikasi tim HRD Astra DSO.`,
       'success'
     );
   } catch (err) {
