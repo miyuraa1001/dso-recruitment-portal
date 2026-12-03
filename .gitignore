@@ -3,6 +3,10 @@
 .env.local
 .env.*.local
 
+# Google Apps Script lokal (JANGAN DI-COMMIT KE GIT)
+Code.gs
+*.gs
+
 # Vercel & Node
 .vercel
 node_modules
