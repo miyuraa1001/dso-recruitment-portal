@@ -12,6 +12,18 @@ import { escapeHtml, formatWhatsAppPhone } from '../shared/utils.js';
 
 const $ = (id) => document.getElementById(id);
 
+const MONITORED_DOCS = [
+  { key: 'ktp',       short: 'KTP',     label: 'KTP',                                                    required: true },
+  { key: 'kk',        short: 'KK',      label: 'Kartu Keluarga (KK)',                                    required: true },
+  { key: 'npwp',      short: 'NPWP',    label: 'NPWP',                                                   required: true },
+  { key: 'bank_saqu', short: 'Saqu',    label: 'SS Pembukaan Rekening Bank Saqu (tampak No. Rekening)',  required: true },
+  { key: 'skck',      short: 'SKCK',    label: 'SKCK',                                                   required: true },
+  { key: 'ijazah',    short: 'Ijazah',  label: 'Ijazah',                                                 required: true },
+  { key: 'cv',        short: 'CV',      label: 'CV (Curriculum Vitae)',                                  required: true },
+  { key: 'bpjs_kes',  short: 'BPJS K',  label: 'Kartu BPJS Kesehatan (opsional)',                        required: false },
+  { key: 'bpjs_tk',   short: 'BPJS TK', label: 'Kartu BPJS Ketenagakerjaan (opsional)',                  required: false }
+];
+
 const state = {
   allCandidates: [],
   filteredCandidates: [],
@@ -45,7 +57,7 @@ function logout() {
 
 async function loadCandidates() {
   $('tableBody').innerHTML =
-    '<tr><td colspan="7" class="p-10 text-center text-slate-500">Memuat data kandidat dari Spreadsheet...</td></tr>';
+    '<tr><td colspan="8" class="p-10 text-center text-slate-500">Memuat data kandidat dari Spreadsheet...</td></tr>';
 
   try {
     const res = await callHrdApi('listCandidates', {}, { onUnauthorized: logout });
@@ -55,7 +67,7 @@ async function loadCandidates() {
     updateStatusCounts();
     applyFilters();
   } catch (err) {
-    $('tableBody').innerHTML = `<tr><td colspan="7" class="p-10 text-center text-red-600">${escapeHtml(err.message)}</td></tr>`;
+    $('tableBody').innerHTML = `<tr><td colspan="8" class="p-10 text-center text-red-600">${escapeHtml(err.message)}</td></tr>`;
   }
 }
 
@@ -157,13 +169,26 @@ function syncSelectionUI() {
   $('btnBulkZip').disabled = state.selectedIds.size === 0 || state.isDownloading;
 }
 
+function renderDocPills(candidate) {
+  const files = candidate.files || {};
+  const requiredDocs = MONITORED_DOCS.filter((d) => d.required);
+  const pills = requiredDocs
+    .map((d) => {
+      const hasFile = Boolean(files[d.key] && files[d.key].fileId);
+      return `<span class="doc-pill ${hasFile ? 'ok' : 'miss'}" title="${escapeHtml(d.label)}: ${hasFile ? 'Terunggah' : 'Belum ada'}">${hasFile ? '✓' : '✕'} ${d.short}</span>`;
+    })
+    .join('');
+
+  return `<div class="doc-pill-group" data-action="open-docs" data-id="${escapeHtml(candidate.id)}" title="Klik untuk melihat detail & buka berkas">${pills}</div>`;
+}
+
 function renderTable() {
   const tbody = $('tableBody');
 
   if (!state.filteredCandidates.length) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" class="py-12 px-6 text-center">
+        <td colspan="8" class="py-12 px-6 text-center">
           <div class="inline-flex flex-col items-center gap-2 text-slate-400">
             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="text-slate-300" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
             <span class="text-sm font-semibold text-slate-500">Belum ada kandidat yang cocok</span>
@@ -209,11 +234,13 @@ function renderTable() {
               <div class="text-[11px] text-slate-400 font-mono">Bank Saqu: ${escapeHtml(candidate.rekening || '-')}</div>
             </div>
           </td>
+          <td data-label="Dokumen">${renderDocPills(candidate)}</td>
           <td data-label="Status">${renderStatusBadge(candidate.status)}</td>
           <td class="text-right whitespace-nowrap">
             <div class="inline-flex items-center gap-1.5">
+              <button type="button" class="btn btn-secondary btn-xs" data-action="open-docs" data-id="${id}" title="Lihat & monitor 7 berkas terpisah">Berkas</button>
               <button type="button" class="btn btn-secondary btn-xs" data-action="open-hrd" data-id="${id}" title="Lengkapi data internal HRD">Data HRD</button>
-              <button type="button" class="btn btn-icon-amber btn-xs" data-action="create-revision" data-id="${id}" title="Terbitkan link revisi 24 jam">Link Revisi</button>
+              <button type="button" class="btn btn-icon-amber btn-xs" data-action="create-revision" data-id="${id}" title="Terbitkan link revisi 24 jam">Revisi</button>
               <button type="button" class="btn btn-primary btn-xs" data-action="download-zip" data-id="${id}" ${disabledAttr}>⬇ .ZIP</button>
             </div>
           </td>
@@ -255,7 +282,47 @@ function closeRevModal() {
   $('revModal').hidden = true;
 }
 
+function openDocsModal(candidateId) {
+  const candidate = state.allCandidates.find((c) => c.id === candidateId);
+  if (!candidate) return;
+
+  const files = candidate.files || {};
+  $('docsModalSub').textContent = `${candidate.nama} — ${candidate.posisi} (NIK: ${candidate.nik})`;
+
+  $('docsModalList').innerHTML = MONITORED_DOCS.map((doc) => {
+    const f = files[doc.key];
+    const hasFile = Boolean(f && f.fileId);
+    const sizeText = hasFile && f.size ? `${(f.size / 1048576).toFixed(2)} MB` : '';
+    const viewUrl = hasFile ? `https://drive.google.com/file/d/${encodeURIComponent(f.fileId)}/view` : '';
+    const rowCls = hasFile ? 'is-ok' : doc.required ? 'is-missing' : '';
+
+    return `
+      <div class="doc-monitor-row ${rowCls}">
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-bold text-[#10254b]">${escapeHtml(doc.label)}</div>
+          <div class="text-[11px] text-slate-500 truncate">
+            ${hasFile ? `${escapeHtml(f.fileName || doc.short)}${sizeText ? ` · ${sizeText}` : ''}` : doc.required ? 'Belum diunggah (Wajib)' : 'Tidak diunggah (Opsional)'}
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="doc-pill ${hasFile ? 'ok' : doc.required ? 'miss' : ''}">
+            ${hasFile ? '✓ Ada' : doc.required ? '✕ Kosong' : 'Opsional'}
+          </span>
+          ${hasFile ? `<a href="${viewUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-xs">Buka Berkas</a>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  $('docsModal').hidden = false;
+}
+
+function closeDocsModal() {
+  $('docsModal').hidden = true;
+}
+
 function closeAllModals() {
+  $('docsModal').hidden = true;
   $('hrdModal').hidden = true;
   $('revModal').hidden = true;
   $('waBroadcastModal').hidden = true;
@@ -462,10 +529,11 @@ function bindEvents() {
   });
 
   $('tableBody').addEventListener('click', (event) => {
-    const button = event.target.closest('button[data-action]');
-    if (!button) return;
-    const { action, id } = button.dataset;
-    if (action === 'open-hrd') openHrdModal(id);
+    const trigger = event.target.closest('[data-action]');
+    if (!trigger) return;
+    const { action, id } = trigger.dataset;
+    if (action === 'open-docs') openDocsModal(id);
+    else if (action === 'open-hrd') openHrdModal(id);
     else if (action === 'create-revision') handleCreateRevision(id);
     else if (action === 'download-zip') handleDownloadSingle(id);
   });
@@ -484,10 +552,11 @@ function bindEvents() {
   $('dateTo').addEventListener('change', applyFilters);
 
   // Modal close handlers (button, backdrop click, Escape key)
+  document.querySelectorAll('[data-close-docs]').forEach((el) => el.addEventListener('click', closeDocsModal));
   document.querySelectorAll('[data-close-hrd]').forEach((el) => el.addEventListener('click', closeHrdModal));
   document.querySelectorAll('[data-close-rev]').forEach((el) => el.addEventListener('click', closeRevModal));
 
-  ['hrdModal', 'revModal', 'iosInstallModal'].forEach((id) => {
+  ['docsModal', 'hrdModal', 'revModal', 'iosInstallModal'].forEach((id) => {
     $(id).addEventListener('click', (event) => {
       if (event.target === $(id)) $(id).hidden = true;
     });

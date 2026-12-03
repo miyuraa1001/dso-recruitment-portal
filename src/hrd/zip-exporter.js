@@ -1,7 +1,9 @@
 /**
  * HRD ZIP Exporter (Single & Sequential Bulk Queue)
- * Merakit paket .ZIP di sisi browser menggunakan JSZip dan menarik lampiran
- * berukuran besar secara bertahap (1,5 MB/potongan) agar aman di bawah limit Vercel.
+ * Merakit paket .ZIP di sisi browser menggunakan JSZip:
+ * - Folder 00_Berkas_Kandidat/: berisi 7 dokumen wajib + BPJS opsional secara terpisah
+ *   (KTP, KK, NPWP, SS Bank Saqu, SKCK, Ijazah, CV, BPJS)
+ * - Root ZIP: cetakan PDF resmi tiap sheet template Excel (01..08)
  */
 
 import { callHrdApi } from './auth.js';
@@ -9,8 +11,36 @@ import { base64ToUint8Array, triggerBlobDownload } from '../shared/utils.js';
 
 const ATTACHMENT_CHUNK_BYTES = 1500000; // 1.5 MB biner (~2 MB Base64)
 
+async function downloadFileByChunks(fileId, fileSize, label, onStep, onUnauthorized) {
+  const chunks = [];
+  let totalBytes = 0;
+
+  for (let offset = 0; offset < fileSize; offset += ATTACHMENT_CHUNK_BYTES) {
+    const pct = Math.min(100, Math.round(((offset + ATTACHMENT_CHUNK_BYTES) / fileSize) * 100));
+    onStep(`Mengunduh ${label} (${pct}%)...`);
+
+    const chunkRes = await callHrdApi(
+      'downloadAttachmentChunk',
+      { fileId, offset, length: ATTACHMENT_CHUNK_BYTES },
+      { onUnauthorized }
+    );
+
+    const bytes = base64ToUint8Array(chunkRes.chunk);
+    chunks.push(bytes);
+    totalBytes += bytes.length;
+  }
+
+  const merged = new Uint8Array(totalBytes);
+  let cursor = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, cursor);
+    cursor += chunk.length;
+  }
+  return merged;
+}
+
 /**
- * Mengambil seluruh file PDF milik 1 kandidat (template 01..08 + lampiran 00).
+ * Mengambil seluruh file milik 1 kandidat (template PDF 01..08 + berkas terpisah di 00_Berkas_Kandidat/).
  *
  * @param {Record<string, any>} candidate
  * @param {(statusText: string) => void} onStep
@@ -22,48 +52,46 @@ export async function fetchCandidateArchiveFiles(candidate, onStep, onUnauthoriz
   const res = await callHrdApi('generateSingleZip', { candidateId: candidate.id }, { onUnauthorized });
   const files = [];
 
+  // 1. Cetakan PDF dari Template Spreadsheet (01..08)
   if (Array.isArray(res.templatePdfs)) {
     for (const item of res.templatePdfs) {
       files.push({ name: item.name, bytes: base64ToUint8Array(item.base64) });
     }
   }
 
-  if (res.attachmentBase64) {
+  // 2. Berkas Terpisah Kandidat (KTP, KK, NPWP, SS Bank Saqu, SKCK, Ijazah, CV, BPJS)
+  if (Array.isArray(res.attachmentFiles) && res.attachmentFiles.length > 0) {
+    for (let i = 0; i < res.attachmentFiles.length; i++) {
+      const att = res.attachmentFiles[i];
+      const zipPath = `00_Berkas_Kandidat/${att.name}`;
+      if (att.base64) {
+        files.push({ name: zipPath, bytes: base64ToUint8Array(att.base64) });
+      } else if (att.fileId && att.size > 0) {
+        const bytes = await downloadFileByChunks(
+          att.fileId,
+          att.size,
+          `${att.name} (${i + 1}/${res.attachmentFiles.length})`,
+          onStep,
+          onUnauthorized
+        );
+        files.push({ name: zipPath, bytes });
+      }
+    }
+  } else if (res.attachmentBase64) {
+    // Fallback backward compatibility jika kandidat lama memakai 1 PDF gabungan
     files.push({
       name: '00_Lampiran_Berkas_Kandidat.pdf',
       bytes: base64ToUint8Array(res.attachmentBase64)
     });
   } else if (res.attachmentFileId && res.attachmentSize > 0) {
-    const chunks = [];
-    let totalBytes = 0;
-
-    for (let offset = 0; offset < res.attachmentSize; offset += ATTACHMENT_CHUNK_BYTES) {
-      const pct = Math.min(100, Math.round(((offset + ATTACHMENT_CHUNK_BYTES) / res.attachmentSize) * 100));
-      onStep(`Mengunduh lampiran kandidat (${pct}%)...`);
-
-      const chunkRes = await callHrdApi(
-        'downloadAttachmentChunk',
-        {
-          fileId: res.attachmentFileId,
-          offset,
-          length: ATTACHMENT_CHUNK_BYTES
-        },
-        { onUnauthorized }
-      );
-
-      const bytes = base64ToUint8Array(chunkRes.chunk);
-      chunks.push(bytes);
-      totalBytes += bytes.length;
-    }
-
-    const merged = new Uint8Array(totalBytes);
-    let cursor = 0;
-    for (const chunk of chunks) {
-      merged.set(chunk, cursor);
-      cursor += chunk.length;
-    }
-
-    files.push({ name: '00_Lampiran_Berkas_Kandidat.pdf', bytes: merged });
+    const bytes = await downloadFileByChunks(
+      res.attachmentFileId,
+      res.attachmentSize,
+      'lampiran kandidat',
+      onStep,
+      onUnauthorized
+    );
+    files.push({ name: '00_Lampiran_Berkas_Kandidat.pdf', bytes });
   }
 
   const fallbackName = String(candidate.nama || 'Kandidat').replace(/[^a-zA-Z0-9]+/g, '_');
@@ -72,10 +100,6 @@ export async function fetchCandidateArchiveFiles(candidate, onStep, onUnauthoriz
 
 /**
  * Mengekspor paket .ZIP untuk satu kandidat (PKB_DSO_[Nama].zip).
- *
- * @param {Record<string, any>} candidate
- * @param {{ onProgress: (text: string, pct: number) => void, onUnauthorized: () => void }} callbacks
- * @returns {Promise<string>} Nama file ZIP yang diunduh
  */
 export async function exportSingleCandidateZip(candidate, { onProgress, onUnauthorized }) {
   const { files, safeName } = await fetchCandidateArchiveFiles(
@@ -84,7 +108,7 @@ export async function exportSingleCandidateZip(candidate, { onProgress, onUnauth
     onUnauthorized
   );
 
-  onProgress(`Membungkus ${files.length} dokumen PDF ke dalam .ZIP...`, 85);
+  onProgress(`Membungkus ${files.length} berkas ke dalam .ZIP...`, 85);
   const zip = new window.JSZip();
   for (const file of files) {
     zip.file(file.name, file.bytes);
@@ -98,15 +122,6 @@ export async function exportSingleCandidateZip(candidate, { onProgress, onUnauth
 
 /**
  * Mengekspor banyak kandidat secara berurutan (Sequential Queue) ke dalam 1 Master .ZIP.
- *
- * @param {Array<Record<string, any>>} queue
- * @param {{
- *   isCancelled: () => boolean,
- *   onProgress: (text: string, pct: number, allowCancel: boolean) => void,
- *   onItemDone: (candidate: Record<string, any>) => void,
- *   onUnauthorized: () => void
- * }} callbacks
- * @returns {Promise<{ successCount: number, errors: string[] }>}
  */
 export async function exportBulkCandidatesZip(
   queue,

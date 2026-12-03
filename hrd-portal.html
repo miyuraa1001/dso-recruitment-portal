@@ -291,19 +291,37 @@
                 <th>NIK</th>
                 <th>Posisi</th>
                 <th>Kontak &amp; Bank Saqu</th>
+                <th>Kelengkapan Dokumen</th>
                 <th>Status</th>
                 <th class="text-right">Aksi HRD</th>
               </tr>
             </thead>
             <tbody id="tableBody">
               <tr>
-                <td colspan="7" class="p-10 text-center text-slate-400">Memuat data kandidat...</td>
+                <td colspan="8" class="p-10 text-center text-slate-400">Memuat data kandidat...</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
     </main>
+  </div>
+
+  <!-- ==================== MODAL: MONITORING BERKAS KANDIDAT ==================== -->
+  <div id="docsModal" class="modal-bg" hidden>
+    <div class="modal-card max-w-2xl">
+      <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-200">
+        <div>
+          <h3 class="text-base font-extrabold text-[#10254b] m-0">Monitoring Kelengkapan Berkas Kandidat</h3>
+          <p id="docsModalSub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" data-close-docs class="btn btn-ghost btn-xs text-slate-500" aria-label="Tutup">✕</button>
+      </div>
+      <div id="docsModalList" class="mt-4 space-y-2"></div>
+      <div class="flex justify-end gap-2 pt-3.5 mt-4 border-t border-slate-200">
+        <button type="button" data-close-docs class="btn btn-secondary">Tutup</button>
+      </div>
+    </div>
   </div>
 
   <!-- ==================== MODAL: DATA INTERNAL HRD ==================== -->

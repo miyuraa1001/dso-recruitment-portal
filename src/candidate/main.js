@@ -6,6 +6,7 @@
 
 import { callProxy } from '../shared/api-client.js';
 import {
+  DOCUMENT_SLOTS,
   SIDEBAR_LABELS,
   NEXT_BUTTON_LABELS,
   STEP_GUIDES,
@@ -13,7 +14,7 @@ import {
 } from './schema.js';
 import { createDraftStorage } from './draft-storage.js';
 import { createSignaturePad } from './signature-pad.js';
-import { validatePdfFile, uploadPdfInChunks } from './pdf-uploader.js';
+import { validateDocumentFile, uploadAllDocuments } from './pdf-uploader.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -26,6 +27,7 @@ const noticeEl = $('notice');
 const savedEl = $('saved');
 const autosaveBox = $('autosaveBox');
 const draftSep = $('draftSep');
+const draftCluster = document.querySelector('.draft-cluster');
 const backBtn = $('back');
 const clearBtn = $('clear');
 const nextBtn = $('next');
@@ -35,7 +37,7 @@ const state = {
   lastFormStep: 1,
   busy: false,
   blocked: false,
-  pdfFile: null,
+  docFiles: new Map(), // docKey -> { file, mimeType }
   saveTimer: null
 };
 
@@ -44,11 +46,45 @@ pagesContainer.innerHTML = buildPagesMarkup();
 
 const allowDraftCheckbox = $('allowDraft');
 const readyCheckbox = $('ready');
-const pdfInput = $('pdf');
-const pdfInfoEl = $('pdfInfo');
 const nikInput = $('nik');
 const nikWrap = $('nikWrap');
 const signaturePad = createSignaturePad($('signature'));
+
+const REQUIRED_DOC_SLOTS = DOCUMENT_SLOTS.filter((s) => s.required);
+
+function updateDocUploadSummary() {
+  const uploadedReqCount = REQUIRED_DOC_SLOTS.filter((s) => state.docFiles.has(s.key)).length;
+  const counterEl = $('docUploadedCounter');
+  if (counterEl) {
+    counterEl.textContent = `${uploadedReqCount} / ${REQUIRED_DOC_SLOTS.length} Wajib Terunggah`;
+    counterEl.classList.toggle('is-complete', uploadedReqCount === REQUIRED_DOC_SLOTS.length);
+  }
+}
+
+function resetDocSlotUI(docKey) {
+  const slot = DOCUMENT_SLOTS.find((s) => s.key === docKey);
+  state.docFiles.delete(docKey);
+  const input = $(`docFile_${docKey}`);
+  const card = $(`docCard_${docKey}`);
+  const badge = $(`docBadge_${docKey}`);
+  const info = $(`docInfo_${docKey}`);
+  const removeBtn = $(`docRemove_${docKey}`);
+  if (input) input.value = '';
+  if (card) card.classList.remove('is-uploaded', 'is-error');
+  if (badge && slot) {
+    badge.textContent = slot.required ? 'Wajib' : 'Opsional';
+    badge.className = `doc-upload-badge ${slot.required ? 'req' : 'opt'}`;
+  }
+  if (info) info.textContent = 'Format PDF / JPG / PNG · Maks. 5 MB';
+  if (removeBtn) removeBtn.hidden = true;
+  updateDocUploadSummary();
+}
+
+function resetAllDocSlots() {
+  for (const slot of DOCUMENT_SLOTS) {
+    resetDocSlotUI(slot.key);
+  }
+}
 
 // =========================================================================
 // FORM SERIALIZATION & RESTORATION (TERMASUK RADIO & CHECKBOX)
@@ -85,6 +121,7 @@ function restoreForm(values) {
     }
   }
   syncNikCheck();
+  syncConditionalRequired();
 }
 
 function formatSavedTime(date = new Date()) {
@@ -98,9 +135,16 @@ function formatSavedTime(date = new Date()) {
   return `Terakhir: ${formatted.replace('.', ':')} WIB`;
 }
 
+function syncDraftClusterMobile() {
+  if (!draftCluster) return;
+  const hasDraftBanner = autosaveBox && !autosaveBox.hidden;
+  draftCluster.classList.toggle('mobile-clean', state.step === 0 && !hasDraftBanner);
+}
+
 function setAutosaveVisible(visible) {
   if (autosaveBox) autosaveBox.hidden = !visible;
   if (draftSep) draftSep.hidden = !visible;
+  syncDraftClusterMobile();
 }
 
 function persistDraft() {
@@ -115,6 +159,35 @@ function syncNikCheck() {
   const digits = nikInput.value.replace(/\D/g, '');
   if (nikInput.value !== digits) nikInput.value = digits;
   nikWrap.classList.toggle('is-valid', digits.length === 16);
+}
+
+/**
+ * Menyesuaikan atribut required dinamis agar seluruh pertanyaan wajib terisi
+ * tanpa menjebak kandidat (misal tanggal nikah & pasangan wajib jika Menikah,
+ * detail kerja 1 wajib jika mengisi nama perusahaan selain '-').
+ */
+function syncConditionalRequired() {
+  const nikahVal = $('nikah')?.value || '';
+  const tglNikah = $('tanggalNikah');
+  if (tglNikah) {
+    tglNikah.required = Boolean(nikahVal && nikahVal !== 'Single');
+  }
+
+  const isMarried = nikahVal === 'Menikah';
+  ['nama', 'lahir', 'pekerjaan', 'alamat'].forEach((field) => {
+    const el = $(`inti_0_${field}`);
+    if (el) el.required = isMarried;
+  });
+
+  const kerjaPt = $('kerja_0_perusahaan');
+  if (kerjaPt) {
+    kerjaPt.required = true;
+    const hasWork = Boolean(kerjaPt.value.trim() && kerjaPt.value.trim() !== '-');
+    ['jabatan', 'mulai', 'akhir', 'gaji', 'alasan'].forEach((field) => {
+      const el = $(`kerja_0_${field}`);
+      if (el) el.required = hasWork;
+    });
+  }
 }
 
 // =========================================================================
@@ -183,16 +256,26 @@ function renderStep() {
 
   renderGuides();
   renderMobileTabs();
+  syncDraftClusterMobile();
   window.scrollTo(0, 0);
 }
 
 function validateStep(stepIndex) {
+  syncConditionalRequired();
   const inputs = $(`page${stepIndex}`).querySelectorAll('input, select, textarea');
   for (const el of inputs) {
+    // Tolak isian yang hanya berisi spasi kosong pada kolom wajib
+    if (el.required && (el.type === 'text' || el.type === 'tel' || el.tagName === 'TEXTAREA')) {
+      if (el.value.length > 0 && el.value.trim().length === 0) {
+        el.value = '';
+      }
+    }
     if (!el.checkValidity()) {
       const parentDetails = el.closest('details');
       if (parentDetails) parentDetails.open = true;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el.reportValidity();
+      setNotice('Harap lengkapi seluruh kolom pertanyaan wajib bertanda (*) terlebih dahulu.');
       return false;
     }
   }
@@ -210,6 +293,16 @@ function hasUniqueJobPriorities() {
 
 if (nikInput) {
   nikInput.addEventListener('input', syncNikCheck);
+}
+
+const nikahSelect = $('nikah');
+if (nikahSelect) {
+  nikahSelect.addEventListener('change', syncConditionalRequired);
+}
+
+const kerja0Pt = $('kerja_0_perusahaan');
+if (kerja0Pt) {
+  kerja0Pt.addEventListener('input', syncConditionalRequired);
 }
 
 formEl.addEventListener('input', () => {
@@ -249,9 +342,8 @@ clearBtn.addEventListener('click', () => {
   draftStorage.clear();
   formEl.reset();
   syncNikCheck();
-  state.pdfFile = null;
+  resetAllDocSlots();
   signaturePad.clear();
-  pdfInfoEl.textContent = 'Format PDF · Maksimal 10 MB';
   setAutosaveVisible(false);
   state.step = 0;
   state.lastFormStep = 1;
@@ -265,22 +357,59 @@ backBtn.addEventListener('click', () => {
   persistDraft();
 });
 
-pdfInput.addEventListener('change', async () => {
-  state.pdfFile = null;
-  const file = pdfInput.files[0];
-  if (!file) return;
+// Handler upload terpisah per jenis dokumen (KTP, KK, NPWP, Bank Saqu, SKCK, Ijazah, CV, BPJS)
+pagesContainer.addEventListener('change', async (event) => {
+  const input = event.target.closest('input[data-doc-input]');
+  if (!input) return;
 
-  const isValid = await validatePdfFile(file);
-  if (pdfInput.files[0] !== file) return;
-
-  if (!isValid) {
-    pdfInput.value = '';
-    pdfInfoEl.textContent = 'PDF tidak valid atau melebihi 10 MB.';
+  const docKey = input.dataset.docInput;
+  const file = input.files[0];
+  if (!file) {
+    resetDocSlotUI(docKey);
     return;
   }
 
-  state.pdfFile = file;
-  pdfInfoEl.textContent = `${file.name} · ${(file.size / 1048576).toFixed(2)} MB`;
+  const card = $(`docCard_${docKey}`);
+  const badge = $(`docBadge_${docKey}`);
+  const info = $(`docInfo_${docKey}`);
+  const removeBtn = $(`docRemove_${docKey}`);
+
+  const check = await validateDocumentFile(file);
+  if (input.files[0] !== file) return;
+
+  if (!check.valid) {
+    state.docFiles.delete(docKey);
+    input.value = '';
+    if (card) {
+      card.classList.remove('is-uploaded');
+      card.classList.add('is-error');
+    }
+    if (info) info.textContent = check.reason || 'File tidak valid.';
+    if (removeBtn) removeBtn.hidden = true;
+    updateDocUploadSummary();
+    return;
+  }
+
+  state.docFiles.set(docKey, { file, mimeType: check.mimeType });
+  if (card) {
+    card.classList.remove('is-error');
+    card.classList.add('is-uploaded');
+  }
+  if (badge) {
+    badge.textContent = '✓ Siap';
+    badge.className = 'doc-upload-badge done';
+  }
+  if (info) {
+    info.textContent = `${file.name} · ${(file.size / 1048576).toFixed(2)} MB`;
+  }
+  if (removeBtn) removeBtn.hidden = false;
+  updateDocUploadSummary();
+});
+
+pagesContainer.addEventListener('click', (event) => {
+  const removeBtn = event.target.closest('button[data-doc-remove]');
+  if (!removeBtn) return;
+  resetDocSlotUI(removeBtn.dataset.docRemove);
 });
 
 // Help Modal & Mobile Bottom Tabs
@@ -364,18 +493,31 @@ nextBtn.addEventListener('click', async () => {
     return;
   }
 
-  if (!state.pdfFile || !signaturePad.hasInk()) {
-    setNotice('PDF dan tanda tangan wajib dilengkapi.');
+  const missingDocs = REQUIRED_DOC_SLOTS.filter((slot) => !state.docFiles.has(slot.key));
+  if (missingDocs.length > 0) {
+    for (const slot of missingDocs) {
+      const card = $(`docCard_${slot.key}`);
+      if (card) card.classList.add('is-error');
+    }
+    const missingNames = missingDocs.map((s) => s.shortLabel).join(', ');
+    setNotice(`Dokumen wajib belum lengkap: ${missingNames}. Harap unggah semua 7 dokumen wajib terlebih dahulu.`);
+    const firstMissingCard = $(`docCard_${missingDocs[0].key}`);
+    if (firstMissingCard) firstMissingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  if (!signaturePad.hasInk()) {
+    setNotice('Tanda tangan digital wajib dilengkapi sebelum mengirim formulir.');
     return;
   }
 
   state.busy = true;
   renderStep();
-  nextBtn.textContent = 'Mengunggah PDF 0%...';
+  nextBtn.textContent = 'Mengunggah berkas 0%...';
 
   try {
-    const uploadId = await uploadPdfInChunks(state.pdfFile, revisionToken, (pct) => {
-      nextBtn.textContent = `Mengunggah PDF ${pct}%...`;
+    const uploads = await uploadAllDocuments(state.docFiles, revisionToken, ({ currentIndex, total, overallPct }) => {
+      nextBtn.textContent = `Mengunggah berkas ${currentIndex}/${total} (${overallPct}%)...`;
     });
     nextBtn.textContent = 'Menyimpan formulir...';
     await callProxy(
@@ -384,7 +526,7 @@ nextBtn.addEventListener('click', async () => {
         data: serializeForm(),
         revisionToken: revisionToken || null,
         signature: signaturePad.toDataURL(),
-        uploadId
+        uploads
       },
       { genericErrorMessage: 'Permintaan tidak dapat diproses. Hubungi petugas rekrutmen.' }
     );
@@ -394,7 +536,7 @@ nextBtn.addEventListener('click', async () => {
     formEl.reset();
     syncNikCheck();
     signaturePad.clear();
-    state.pdfFile = null;
+    resetAllDocSlots();
     formEl.hidden = true;
     $('sideText').textContent = '7 dari 7 langkah (100%)';
     $('sideBar').style.width = '100%';
@@ -449,6 +591,7 @@ async function init() {
     setAutosaveVisible(false);
   }
 
+  syncConditionalRequired();
   renderStep();
 }
 

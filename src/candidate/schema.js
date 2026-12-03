@@ -3,16 +3,19 @@
  * Selaras dengan PRD v2.1 dan Mockup Referensi E-PKB DSO (Desktop & Mobile).
  */
 
-export const REQUIRED_DOCS = [
-  'KTP',
-  'Kartu Keluarga (KK)',
-  'NPWP',
-  'Ijazah terakhir',
-  'SKCK aktif',
-  'Rekening Bank Saqu',
-  'Kartu BPJS Kesehatan (jika ada)',
-  'Kartu BPJS Ketenagakerjaan (jika ada)'
+export const DOCUMENT_SLOTS = [
+  { key: 'ktp',       shortLabel: 'KTP',    label: 'KTP',                                                      required: true,  hint: 'Foto/scan e-KTP asli yang terbaca jelas (PDF/JPG/PNG)' },
+  { key: 'kk',        shortLabel: 'KK',     label: 'Kartu Keluarga (KK)',                                      required: true,  hint: 'Scan/foto Kartu Keluarga lengkap (PDF/JPG/PNG)' },
+  { key: 'npwp',      shortLabel: 'NPWP',   label: 'NPWP',                                                     required: true,  hint: 'Scan/foto kartu atau e-NPWP (PDF/JPG/PNG)' },
+  { key: 'bank_saqu', shortLabel: 'Saqu',   label: 'SS Pembukaan Rekening Bank Saqu (tampak No. Rekening)',    required: true,  hint: 'Screenshot aplikasi Bank Saqu yang menampilkan Nomor Rekening & Nama Anda' },
+  { key: 'skck',      shortLabel: 'SKCK',   label: 'SKCK',                                                     required: true,  hint: 'Scan/foto SKCK aktif (PDF/JPG/PNG)' },
+  { key: 'ijazah',    shortLabel: 'Ijazah', label: 'Ijazah',                                                   required: true,  hint: 'Scan/foto Ijazah pendidikan terakhir (PDF/JPG/PNG)' },
+  { key: 'cv',        shortLabel: 'CV',     label: 'CV (Curriculum Vitae)',                                    required: true,  hint: 'Daftar Riwayat Hidup terbaru dalam format PDF/JPG/PNG' },
+  { key: 'bpjs_kes',  shortLabel: 'BPJS K', label: 'Kartu BPJS Kesehatan (jika ada)',                          required: false, hint: 'Opsional — unggah jika sudah memiliki kartu BPJS Kesehatan' },
+  { key: 'bpjs_tk',   shortLabel: 'BPJS TK',label: 'Kartu BPJS Ketenagakerjaan / KPJ (jika ada)',              required: false, hint: 'Opsional — unggah jika sudah memiliki kartu BPJS TK/KPJ' }
 ];
+
+export const REQUIRED_DOCS = DOCUMENT_SLOTS.map((d) => d.label);
 
 export const SIDEBAR_LABELS = [
   'Persiapan',
@@ -35,13 +38,13 @@ export const STEP_TITLES = [
 ];
 
 export const STEP_SUBTITLES = [
-  'Sebelum mulai, pastikan Anda menyiapkan dokumen berikut.',
+  'Sebelum mulai, pastikan Anda menyiapkan berkas terpisah berikut.',
   'Lengkapi informasi pribadi dan posisi yang Anda lamar.',
   'Lengkapi informasi susunan keluarga dan data ahli waris.',
   'Lengkapi riwayat pendidikan formal, kursus, dan bahasa asing.',
   'Ceritakan pengalaman kerja dan 3 prioritas bidang pekerjaan Anda.',
   'Ceritakan aktivitas sosial, kelebihan, kekurangan, dan gambaran diri Anda.',
-  'Lengkapi rekening Bank Saqu, BPJS, lampiran PDF, dan tanda tangan digital.'
+  'Lengkapi rekening Bank Saqu, BPJS, unggah masing-masing dokumen terpisah, dan tanda tangan digital.'
 ];
 
 export const NEXT_BUTTON_LABELS = [
@@ -56,10 +59,10 @@ export const NEXT_BUTTON_LABELS = [
 
 export const STEP_GUIDES = [
   [
-    'Gabungkan seluruh berkas fisik menjadi 1 file PDF (maks. 10 MB).',
-    'Pastikan hasil pindai jelas, tidak buram, dan tegak lurus.',
+    'Siapkan 7 dokumen wajib dalam file terpisah (PDF, JPG, atau PNG, maks. 5 MB/file).',
+    'Pastikan SS Pembukaan Rekening Bank Saqu menampilkan Nomor Rekening secara jelas.',
     'Centang opsi draft jika menggunakan perangkat pribadi.',
-    'Siapkan nomor rekening Bank Saqu aktif Anda.'
+    'Dokumen tidak perlu digabung — unggah pada kolom masing-masing di Langkah 7.'
   ],
   [
     'Isi data sesuai KTP dan dokumen resmi.',
@@ -93,9 +96,9 @@ export const STEP_GUIDES = [
   ],
   [
     'Pastikan nomor rekening Bank Saqu & nama pemegang sudah benar.',
-    'Unggah 1 file PDF gabungan (maks. 10 MB) yang terbaca jelas.',
-    'Bubuhkan tanda tangan digital rapi pada kotak kanvas.',
-    'Centang pernyataan kebenaran data sebelum menekan Simpan & Kirim.'
+    'Unggah ke-7 dokumen wajib pada kolom masing-masing (PDF/JPG/PNG, maks. 5 MB/berkas).',
+    'Pastikan SS Pembukaan Rekening Bank Saqu jelas terlihat nomor rekeningnya.',
+    'Bubuhkan tanda tangan digital rapi sebelum menekan Simpan & Kirim.'
   ]
 ];
 
@@ -192,16 +195,19 @@ function buildRowLabels(count, labelPrefix) {
   return Array.from({ length: count }, (_, idx) => `${labelPrefix} ${idx + 1}`);
 }
 
-function buildAccordionGroup(prefix, labels, fields) {
+function buildAccordionGroup(prefix, labels, fields, requiredRowIndexes = []) {
+  const reqSet = new Set(requiredRowIndexes);
   return labels
     .map((label, idx) => {
-      const inputs = fields.map(([k, title, type, opts]) =>
-        buildField(`${prefix}_${idx}_${k}`, title, type, opts)
+      const isRowReq = reqSet.has(idx);
+      const inputs = fields.map(([k, title, type, opts, placeholder]) =>
+        buildField(`${prefix}_${idx}_${k}`, title, type, opts, isRowReq, isRowReq ? (placeholder || '') : '')
       );
+      const badge = isRowReq ? '<span class="req-star">*</span>' : '';
       return `
         <article>
-          <details ${idx === 0 ? 'open' : ''}>
-            <summary>${label}</summary>
+          <details ${idx === 0 || isRowReq ? 'open' : ''}>
+            <summary><span>${label}${badge}</span></summary>
             ${buildGrid(...inputs)}
           </details>
         </article>
@@ -215,11 +221,12 @@ function buildAccordionGroup(prefix, labels, fields) {
 // =========================================================================
 
 function buildPage0Welcome() {
-  const docsHtml = REQUIRED_DOCS.map(
+  const docsHtml = DOCUMENT_SLOTS.map(
     (doc) => `
       <div class="prep-doc-item">
         <span class="prep-box-icon" aria-hidden="true"></span>
-        <span>${doc}</span>
+        <span>${doc.label}</span>
+        <span class="prep-doc-tag ${doc.required ? '' : 'opt'}">${doc.required ? 'Wajib' : 'Opsional'}</span>
       </div>
     `
   ).join('');
@@ -247,14 +254,14 @@ function buildPage0Welcome() {
     </div>
 
     <div class="prep-doc-box">
-      <p class="prep-doc-title">1 file PDF gabungan (maks. 10 MB)</p>
-      <p class="prep-doc-sub">berisi dokumen:</p>
+      <p class="prep-doc-title">Berkas terpisah per kolom (PDF / JPG / PNG · maks. 5 MB per berkas)</p>
+      <p class="prep-doc-sub">Siapkan dokumen berikut untuk diunggah satu per satu di langkah terakhir:</p>
       <div class="prep-doc-list">${docsHtml}</div>
     </div>
 
     <div class="prep-info-banner">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1055c4" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-      <span>Pastikan dokumen terbaca jelas dan dalam format PDF.</span>
+      <span>Setiap berkas diunggah pada kolomnya masing-masing (tidak perlu digabung). Pastikan foto/scan terbaca jelas.</span>
     </div>
 
     <div class="consent-stack">
@@ -289,24 +296,24 @@ function buildPage1Identity() {
     ),
     buildRadioField('gender', 'Jenis kelamin', ['Laki-laki', 'Perempuan'], true),
     buildField('nama', 'Nama lengkap (huruf cetak)', 'text', [], true, 'NAMA SESUAI KTP'),
-    buildSelect('agama', 'Agama', ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Lainnya']),
-    buildField('panggilan', 'Nama panggilan', 'text', [], false, 'NAMA PANGGILAN'),
+    buildSelect('agama', 'Agama', ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Lainnya'], true),
+    buildField('panggilan', 'Nama panggilan', 'text', [], true, 'NAMA PANGGILAN'),
     buildField('nik', 'NIK (16 digit)', 'text', [], true, '16 digit nomor KTP'),
     buildField('tempatLahir', 'Tempat lahir', 'text', [], true, 'Kota tempat lahir'),
-    buildField('npwp', 'NPWP', 'text', [], false, 'Nomor NPWP (jika ada)'),
+    buildField('npwp', 'NPWP', 'text', [], true, "Nomor NPWP (isi '-' jika belum ada)"),
     buildField('tanggalLahir', 'Tanggal lahir', 'date', [], true),
     buildField('hp', 'No. HP / WhatsApp', 'tel', [], true, '08xxxxxxxxxx'),
     buildField('email', 'Email aktif', 'email', [], true, 'nama@email.com'),
-    buildField('telp', 'Telepon rumah', 'tel'),
-    buildField('alamat', 'Alamat KTP', 'textarea', [], true, 'Jalan, nomor rumah, blok'),
-    buildField('rt', 'RT'),
-    buildField('rw', 'RW'),
-    buildField('kelurahan', 'Kelurahan / Desa'),
-    buildField('kecamatan', 'Kecamatan'),
-    buildField('kota', 'Kota / Kabupaten', 'text', [], false),
-    buildField('kodePos', 'Kode pos'),
-    buildSelect('rumah', 'Status rumah', ['Milik sendiri', 'Orang tua', 'Sewa', 'Lainnya']),
-    buildField('kendaraan', 'Kendaraan yang digunakan')
+    buildField('telp', 'Telepon rumah', 'tel', [], true, "No. telp rumah (isi '-' jika tidak ada)"),
+    buildField('alamat', 'Alamat KTP', 'textarea', [], true, 'Jalan, nomor rumah, blok sesuai KTP'),
+    buildField('rt', 'RT', 'text', [], true, 'Contoh: 001'),
+    buildField('rw', 'RW', 'text', [], true, 'Contoh: 002'),
+    buildField('kelurahan', 'Kelurahan / Desa', 'text', [], true, 'Nama kelurahan/desa'),
+    buildField('kecamatan', 'Kecamatan', 'text', [], true, 'Nama kecamatan'),
+    buildField('kota', 'Kota / Kabupaten', 'text', [], true, 'Nama kota/kabupaten'),
+    buildField('kodePos', 'Kode pos', 'text', [], true, '5 digit kode pos'),
+    buildSelect('rumah', 'Status rumah', ['Milik sendiri', 'Orang tua', 'Sewa', 'Lainnya'], true),
+    buildField('kendaraan', 'Kendaraan yang digunakan', 'text', [], true, 'Contoh: Motor / Mobil / Umum')
   );
 }
 
@@ -314,52 +321,72 @@ function buildPage2Family() {
   return [
     buildGrid(
       buildSelect('nikah', 'Status pernikahan', ['Single', 'Tunangan', 'Menikah', 'Bercerai'], true),
-      buildField('tanggalNikah', 'Tanggal pernikahan', 'date'),
-      buildSelect('dpa', 'Status keluarga DPA', [
-        'Tidak kawin',
-        'Kawin tanpa anak',
-        'Kawin - 1 anak',
-        'Kawin - 2 anak',
-        'Kawin - 3 anak',
-        'Kawin - > 3 anak'
-      ]),
-      buildSelect('darah', 'Golongan darah', ['A', 'B', 'AB', 'O', 'Tidak tahu'])
+      buildField('tanggalNikah', 'Tanggal pernikahan / tunangan / cerai', 'date', [], false),
+      buildSelect(
+        'dpa',
+        'Status keluarga DPA',
+        [
+          'Tidak kawin',
+          'Kawin tanpa anak',
+          'Kawin - 1 anak',
+          'Kawin - 2 anak',
+          'Kawin - 3 anak',
+          'Kawin - > 3 anak'
+        ],
+        true
+      ),
+      buildSelect('darah', 'Golongan darah', ['A', 'B', 'AB', 'O', 'Tidak tahu'], true)
     ),
-    '<h3>Keluarga inti</h3>',
+    '<h3>Keluarga inti (Wajib jika Menikah)</h3>',
     buildAccordionGroup('inti', ['Pasangan', ...buildRowLabels(4, 'Anak')], FAMILY_ROW_FIELDS),
     '<h3>Orang tua &amp; saudara kandung</h3>',
-    buildAccordionGroup('asal', ['Ayah', 'Ibu', ...buildRowLabels(7, 'Anak')], FAMILY_ROW_FIELDS),
+    buildAccordionGroup('asal', ['Ayah', 'Ibu', ...buildRowLabels(7, 'Anak')], FAMILY_ROW_FIELDS, [0, 1]),
     '<h3>Penunjukan Ahli Waris</h3>',
     buildGrid(
-      buildField('warisNama', 'Nama ahli waris'),
-      buildField('warisHubungan', 'Hubungan keluarga'),
-      buildField('warisAlamat', 'Alamat ahli waris', 'textarea')
+      buildField('warisNama', 'Nama ahli waris', 'text', [], true, 'Nama lengkap ahli waris'),
+      buildField('warisHubungan', 'Hubungan keluarga', 'text', [], true, 'Contoh: Ibu / Ayah / Suami / Istri'),
+      buildField('warisAlamat', 'Alamat ahli waris', 'textarea', [], true, 'Alamat lengkap ahli waris')
     )
   ].join('');
 }
 
 function buildPage3Education() {
   return [
-    '<h3>Pendidikan Formal</h3>',
-    buildAccordionGroup('formal', ['SMA', 'Dipl.', 'S1'], [
-      ['sekolah', 'Institusi'],
-      ['jurusan', 'Jurusan'],
-      ['masuk', 'Tahun masuk'],
-      ['lulus', 'Tahun lulus'],
-      ['nilai', 'Nilai / IPK']
-    ]),
+    '<h3>Pendidikan Formal (Minimal isi SMA/SMK)</h3>',
+    buildAccordionGroup(
+      'formal',
+      ['SMA', 'Dipl.', 'S1'],
+      [
+        ['sekolah', 'Institusi', 'text', [], 'Nama sekolah / universitas'],
+        ['jurusan', 'Jurusan', 'text', [], 'Contoh: IPA / IPS / Akuntansi'],
+        ['masuk', 'Tahun masuk', 'text', [], 'Contoh: 2018'],
+        ['lulus', 'Tahun lulus', 'text', [], 'Contoh: 2021'],
+        ['nilai', 'Nilai / IPK', 'text', [], 'Contoh: 85 / 3.50']
+      ],
+      [0]
+    ),
     '<h3>Pendidikan Non-Formal (Kursus)</h3>',
-    buildAccordionGroup('kursus', buildRowLabels(2, 'Kursus'), [
-      ['nama', 'Nama kursus'],
-      ['institusi', 'Institusi'],
-      ['tahun', 'Tahun']
-    ]),
+    buildAccordionGroup(
+      'kursus',
+      buildRowLabels(2, 'Kursus'),
+      [
+        ['nama', 'Nama kursus', 'text', [], "Nama kursus (isi '-' jika tidak ada)"],
+        ['institusi', 'Institusi', 'text', [], "Penyelenggara (isi '-' jika tidak ada)"],
+        ['tahun', 'Tahun', 'text', [], "Tahun (isi '-' jika tidak ada)"]
+      ],
+      [0]
+    ),
     '<h3>Kemampuan Bahasa Asing</h3>',
-    buildAccordionGroup('bahasa', buildRowLabels(2, 'Bahasa asing'), [
-      ['nama', 'Bahasa'],
-      ['lisan', 'Lisan', 'select', ['Kurang', 'Cukup', 'Baik']],
-      ['tulisan', 'Tulisan', 'select', ['Kurang', 'Cukup', 'Baik']]
-    ])
+    buildAccordionGroup(
+      'bahasa',
+      buildRowLabels(2, 'Bahasa asing'),
+      [
+        ['nama', 'Bahasa', 'text', [], "Contoh: Inggris (isi '-' jika tidak ada)"],
+        ['lisan', 'Lisan', 'select', ['Kurang', 'Cukup', 'Baik']],
+        ['tulisan', 'Tulisan', 'select', ['Kurang', 'Cukup', 'Baik']]
+      ],
+      [0]
+    )
   ].join('');
 }
 
@@ -369,61 +396,110 @@ function buildPage4Experience() {
   );
 
   return [
-    '<h3>Pengalaman Kerja</h3>',
-    buildAccordionGroup('kerja', buildRowLabels(5, 'Pengalaman kerja'), [
-      ['perusahaan', 'Perusahaan'],
-      ['jabatan', 'Jabatan'],
-      ['mulai', 'Mulai', 'date'],
-      ['akhir', 'Akhir', 'date'],
-      ['gaji', 'Gaji', 'number'],
-      ['alasan', 'Alasan keluar', 'textarea']
-    ]),
+    '<h3>Pengalaman Kerja (Isi "-" pada Perusahaan &amp; Jabatan jika Fresh Graduate)</h3>',
+    buildAccordionGroup(
+      'kerja',
+      buildRowLabels(5, 'Pengalaman kerja'),
+      [
+        ['perusahaan', 'Perusahaan', 'text', [], "Nama perusahaan (isi '-' jika belum pernah bekerja)"],
+        ['jabatan', 'Jabatan', 'text', [], "Jabatan terakhir (isi '-' jika belum pernah)"],
+        ['mulai', 'Mulai', 'date'],
+        ['akhir', 'Akhir', 'date'],
+        ['gaji', 'Gaji', 'number', [], '0'],
+        ['alasan', 'Alasan keluar', 'textarea', [], "Alasan pindah (isi '-' jika belum pernah)"]
+      ],
+      []
+    ),
     '<h3>Minat Pekerjaan &amp; Ekspektasi</h3>',
     buildGrid(
-      buildField('favorit', 'Perusahaan paling disenangi'),
-      buildField('favoritAlasan', 'Alasan', 'textarea'),
+      buildField('favorit', 'Perusahaan paling disenangi', 'text', [], true, "Nama perusahaan (isi '-' jika belum pernah)"),
+      buildField('favoritAlasan', 'Alasan', 'textarea', [], true, "Jelaskan alasan (isi '-' jika belum pernah)"),
       ...priorityFields,
-      buildField('ekspektasi', 'Ekspektasi gaji (Rp)', 'number', [], true)
+      buildField('ekspektasi', 'Ekspektasi gaji (Rp)', 'number', [], true, 'Contoh: 4500000')
     )
   ].join('');
 }
 
 function buildPage5SocialAndProfile() {
   const strongFields = buildRowLabels(3, 'Strong point').map((label, idx) =>
-    buildField(`strong${idx}`, label, 'text', [], true)
+    buildField(`strong${idx}`, label, 'text', [], true, `Kelebihan diri ke-${idx + 1}`)
   );
   const weakFields = buildRowLabels(3, 'Weak point').map((label, idx) =>
-    buildField(`weak${idx}`, label, 'text', [], true)
+    buildField(`weak${idx}`, label, 'text', [], true, `Kekurangan diri ke-${idx + 1}`)
   );
 
   return [
-    buildGrid(buildField('hobi', 'Hobi'), buildField('luang', 'Pengisi waktu luang')),
+    buildGrid(
+      buildField('hobi', 'Hobi / kegemaran', 'text', [], true, 'Contoh: Membaca, Olahraga'),
+      buildField('luang', 'Pengisi waktu luang', 'text', [], true, 'Cara Anda mengisi waktu luang')
+    ),
     '<h3>Organisasi</h3>',
-    buildAccordionGroup('organisasi', buildRowLabels(2, 'Organisasi'), [
-      ['nama', 'Nama'],
-      ['jabatan', 'Jabatan'],
-      ['periode', 'Periode']
-    ]),
+    buildAccordionGroup(
+      'organisasi',
+      buildRowLabels(2, 'Organisasi'),
+      [
+        ['nama', 'Nama organisasi', 'text', [], "Nama organisasi (isi '-' jika tidak ada)"],
+        ['jabatan', 'Jabatan', 'text', [], "Jabatan (isi '-' jika tidak ada)"],
+        ['periode', 'Periode', 'text', [], "Periode tahun (isi '-' jika tidak ada)"]
+      ],
+      [0]
+    ),
     '<h3>Kenalan di Perusahaan</h3>',
-    buildAccordionGroup('kenalan', buildRowLabels(2, 'Kenalan'), [
-      ['nama', 'Nama'],
-      ['hubungan', 'Hubungan'],
-      ['jabatan', 'Jabatan']
-    ]),
+    buildAccordionGroup(
+      'kenalan',
+      buildRowLabels(2, 'Kenalan'),
+      [
+        ['nama', 'Nama kenalan', 'text', [], "Nama kenalan di Astra/DSO (isi '-' jika tidak ada)"],
+        ['hubungan', 'Hubungan', 'text', [], "Hubungan (isi '-' jika tidak ada)"],
+        ['jabatan', 'Jabatan', 'text', [], "Jabatan (isi '-' jika tidak ada)"]
+      ],
+      [0]
+    ),
     '<h3>Riwayat Psikotes</h3>',
-    buildAccordionGroup('psikotes', buildRowLabels(2, 'Psikotes'), [
-      ['tempat', 'Tempat'],
-      ['tahun', 'Tahun'],
-      ['tujuan', 'Tujuan']
-    ]),
+    buildAccordionGroup(
+      'psikotes',
+      buildRowLabels(2, 'Psikotes'),
+      [
+        ['tempat', 'Tempat psikotes', 'text', [], "Tempat (isi '-' jika belum pernah)"],
+        ['tahun', 'Tahun', 'text', [], "Tahun (isi '-' jika belum pernah)"],
+        ['tujuan', 'Tujuan', 'text', [], "Tujuan (isi '-' jika belum pernah)"]
+      ],
+      [0]
+    ),
     '<h3>Gambaran Diri</h3>',
-    buildGrid(...strongFields, ...weakFields, buildField('essay', 'Esai gambaran diri', 'textarea', [], true))
+    buildGrid(
+      ...strongFields,
+      ...weakFields,
+      buildField('essay', 'Esai gambaran diri', 'textarea', [], true, 'Ceritakan prinsip hidup, ambisi, dan gambaran diri Anda')
+    )
   ].join('');
 }
 
 function buildPage6BankAndSignature() {
-  const checklistHtml = REQUIRED_DOCS.map(
-    (doc, idx) => `<label><input type="checkbox" name="doc${idx}" ${idx < 6 ? 'required' : ''}><span>${doc}</span></label>`
+  const uploadCardsHtml = DOCUMENT_SLOTS.map(
+    (slot) => `
+      <div class="doc-upload-card" id="docCard_${slot.key}" data-doc-key="${slot.key}">
+        <div class="doc-upload-head">
+          <div>
+            <strong class="doc-upload-title">${slot.label}${slot.required ? reqStar(true) : ''}</strong>
+            <span class="doc-upload-hint">${slot.hint}</span>
+          </div>
+          <span class="doc-upload-badge ${slot.required ? 'req' : 'opt'}" id="docBadge_${slot.key}">
+            ${slot.required ? 'Wajib' : 'Opsional'}
+          </span>
+        </div>
+        <div class="doc-upload-input-row">
+          <input
+            type="file"
+            id="docFile_${slot.key}"
+            data-doc-input="${slot.key}"
+            accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+          >
+          <button type="button" class="doc-remove-btn" id="docRemove_${slot.key}" data-doc-remove="${slot.key}" hidden title="Hapus berkas">✕</button>
+        </div>
+        <small class="doc-upload-info" id="docInfo_${slot.key}">Format PDF / JPG / PNG · Maks. 5 MB</small>
+      </div>
+    `
   ).join('');
 
   return `
@@ -435,21 +511,20 @@ function buildPage6BankAndSignature() {
       </div>
     </div>
     ${buildGrid(
-      buildField('rekening', 'No. rekening Bank Saqu', 'text', [], true),
-      buildField('bankAlamat', 'Cabang / alamat bank'),
-      buildField('pemegang', 'Nama pemegang rekening', 'text', [], true),
-      buildField('bpjsKes', 'No. kartu BPJS Kesehatan'),
-      buildField('faskes', 'Faskes Tk. I'),
-      buildField('gigi', 'Faskes dokter gigi'),
-      buildField('kpj', 'No. KPJ BPJS Ketenagakerjaan')
+      buildField('rekening', 'No. rekening Bank Saqu', 'text', [], true, 'Nomor rekening Bank Saqu aktif'),
+      buildField('bankAlamat', 'Cabang / alamat bank', 'text', [], true, 'Contoh: Bank Saqu Digital / Kota'),
+      buildField('pemegang', 'Nama pemegang rekening', 'text', [], true, 'NAMA SESUAI REKENING'),
+      buildField('bpjsKes', 'No. kartu BPJS Kesehatan', 'text', [], true, "13 digit (isi '-' jika belum ada)"),
+      buildField('faskes', 'Faskes Tk. I', 'text', [], true, "Nama klinik/puskesmas (isi '-' jika belum ada)"),
+      buildField('gigi', 'Faskes dokter gigi', 'text', [], true, "Nama faskes gigi (isi '-' jika belum ada)"),
+      buildField('kpj', 'No. KPJ BPJS Ketenagakerjaan', 'text', [], true, "No. KPJ (isi '-' jika belum ada)")
     )}
     <article>
-      <h3>Lampiran PDF Gabungan</h3>
-      <div class="upload-zone">
-        <input type="file" id="pdf" accept="application/pdf,.pdf">
-        <small id="pdfInfo">Format PDF · Maksimal 10 MB</small>
+      <div class="doc-section-head">
+        <h3>Unggah Dokumen Persyaratan (Terpisah per Kolom)</h3>
+        <span class="doc-counter-pill" id="docUploadedCounter">0 / 7 Wajib Terunggah</span>
       </div>
-      <div class="doc-checks">${checklistHtml}</div>
+      <div class="doc-upload-grid">${uploadCardsHtml}</div>
     </article>
     <article>
       <h3>Tanda tangan kandidat ${reqStar(true)}</h3>
@@ -458,7 +533,7 @@ function buildPage6BankAndSignature() {
     </article>
     <label class="consent-card">
       <input type="checkbox" name="declare" required>
-      <span>Saya menyatakan data yang diberikan benar dan dapat dipertanggungjawabkan.</span>
+      <span>Saya menyatakan seluruh data dan berkas dokumen yang diunggah adalah benar serta dapat dipertanggungjawabkan.</span>
     </label>
   `;
 }

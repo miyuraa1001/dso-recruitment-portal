@@ -13,7 +13,7 @@ export const DEFAULT_WA_TEMPLATE = `Halo {NAMA},
 
 Selamat! Anda diundang untuk melengkapi Formulir Penerimaan Karyawan Baru (E-PKB) PT Astra International Tbk — Daihatsu Sales Operation (DSO).
 
-Silakan isi formulir digital dan unggah 1 file PDF gabungan berkas persyaratan (maks. 10 MB) melalui tautan resmi berikut:
+Silakan isi formulir digital dan unggah berkas persyaratan secara terpisah (KTP, KK, NPWP, SS Pembukaan Rekening Bank Saqu yang tampak No. Rekening, SKCK, Ijazah, dan CV dalam format PDF/JPG/PNG) melalui tautan resmi berikut:
 {LINK}
 
 Mohon pastikan seluruh data diisi sesuai KTP dan dokumen resmi. Terima kasih.
