@@ -156,6 +156,22 @@ function getInitials(name) {
   return String(parts[0] || '?').slice(0, 2).toUpperCase();
 }
 
+function formatCandidateTimestamp(candidate) {
+  const raw = candidate.isoTimestamp || candidate.timestamp;
+  if (!raw) return '-';
+  const dt = new Date(raw);
+  if (Number.isNaN(dt.getTime())) {
+    return String(candidate.timestamp || '-').slice(0, 22);
+  }
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  }).format(dt);
+}
+
 function renderStatusBadge(status) {
   const label = status || 'Baru Masuk';
   const variant =
@@ -215,6 +231,7 @@ function renderTable() {
       const checked = state.selectedIds.has(candidate.id) ? 'checked' : '';
       const disabledAttr = state.isDownloading ? 'disabled' : '';
       const initials = escapeHtml(getInitials(candidate.nama));
+      const formattedTime = escapeHtml(formatCandidateTimestamp(candidate));
 
       return `
         <tr>
@@ -222,32 +239,32 @@ function renderTable() {
             <input type="checkbox" class="row-check" data-id="${id}" ${checked}>
           </td>
           <td>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5">
               <div class="avatar-circle">${initials}</div>
               <div class="min-w-0">
                 <div class="font-bold text-[#10254b] truncate">${escapeHtml(candidate.nama || '-')}</div>
-                <div class="text-[11px] text-slate-400">${escapeHtml(candidate.timestamp || '-')}</div>
+                <div class="text-[11px] text-slate-400 whitespace-nowrap">${formattedTime}</div>
               </div>
             </div>
           </td>
           <td data-label="NIK">
-            <span class="font-mono text-[11.5px] text-slate-600 bg-slate-100 px-2 py-1 rounded">
+            <span class="font-mono text-[11px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded whitespace-nowrap">
               ${escapeHtml(candidate.nik || '-')}
             </span>
           </td>
           <td data-label="Posisi"><span class="pos-chip">${escapeHtml(candidate.posisi || '-')}</span></td>
           <td data-label="Kontak">
             <div class="text-right md:text-left">
-              <div class="font-medium text-slate-700">${escapeHtml(candidate.hp || '-')}</div>
-              <div class="text-[11px] text-slate-400 font-mono">Bank Saqu: ${escapeHtml(candidate.rekening || '-')}</div>
+              <div class="font-medium text-slate-700 whitespace-nowrap">${escapeHtml(candidate.hp || '-')}</div>
+              <div class="text-[11px] text-slate-400 font-mono whitespace-nowrap">Saqu: ${escapeHtml(candidate.rekening || '-')}</div>
             </div>
           </td>
           <td data-label="Dokumen">${renderDocPills(candidate)}</td>
           <td data-label="Status">${renderStatusBadge(candidate.status)}</td>
           <td class="text-right whitespace-nowrap">
-            <div class="inline-flex items-center gap-1.5">
+            <div class="inline-flex items-center gap-1">
               <button type="button" class="btn btn-secondary btn-xs" data-action="open-docs" data-id="${id}" title="Lihat & monitor 7 berkas terpisah">Berkas</button>
-              <button type="button" class="btn btn-secondary btn-xs" data-action="open-hrd" data-id="${id}" title="Lengkapi data internal HRD">Data HRD</button>
+              <button type="button" class="btn btn-secondary btn-xs" data-action="open-hrd" data-id="${id}" title="Lengkapi data internal HRD">HRD</button>
               <button type="button" class="btn btn-icon-amber btn-xs" data-action="create-revision" data-id="${id}" title="Terbitkan link revisi 24 jam">Revisi</button>
               <button type="button" class="btn btn-primary btn-xs" data-action="download-zip" data-id="${id}" ${disabledAttr}>⬇ .ZIP</button>
             </div>
