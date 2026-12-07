@@ -171,7 +171,7 @@ function resetRepeatableGroups() {
   Object.keys(REPEATABLE_GROUPS).forEach((groupKey) => {
     const listEl = getRepeatableContainer(groupKey);
     if (!listEl) return;
-    listEl.innerHTML = buildRepeatableItem(groupKey, 0, false);
+    listEl.innerHTML = buildRepeatableItem(groupKey, 0, true);
     enhanceAllCustomControls(listEl);
   });
 }
@@ -320,6 +320,26 @@ function syncConditionalRequired() {
     if (el) el.required = isMarried;
   });
 
+  const kursus0Nama = $('kursus_0_nama');
+  if (kursus0Nama) {
+    kursus0Nama.required = true;
+    const hasKursus = Boolean(kursus0Nama.value.trim() && kursus0Nama.value.trim() !== '-');
+    ['institusi', 'tahun'].forEach((field) => {
+      const el = $(`kursus_0_${field}`);
+      if (el) el.required = hasKursus;
+    });
+  }
+
+  const bahasa0Nama = $('bahasa_0_nama');
+  if (bahasa0Nama) {
+    bahasa0Nama.required = true;
+    const hasBahasa = Boolean(bahasa0Nama.value.trim() && bahasa0Nama.value.trim() !== '-');
+    ['lisan', 'tulisan'].forEach((field) => {
+      const el = $(`bahasa_0_${field}`);
+      if (el) el.required = hasBahasa;
+    });
+  }
+
   const kerjaPt = $('kerja_0_perusahaan');
   if (kerjaPt) {
     kerjaPt.required = true;
@@ -461,7 +481,10 @@ if (kerja0Pt) {
   kerja0Pt.addEventListener('input', syncConditionalRequired);
 }
 
-formEl.addEventListener('input', () => {
+formEl.addEventListener('input', (event) => {
+  if (event.target && (event.target.id === 'kursus_0_nama' || event.target.id === 'bahasa_0_nama')) {
+    syncConditionalRequired();
+  }
   clearTimeout(state.saveTimer);
   state.saveTimer = setTimeout(persistDraft, 300);
 });

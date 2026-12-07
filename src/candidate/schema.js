@@ -92,8 +92,8 @@ export const STEP_GUIDES = [
   ],
   [
     'Isi riwayat pendidikan terakhir (SMA/Dipl./S1) secara akurat.',
-    'Pendidikan non-formal (kursus/sertifikasi) & bahasa asing bersifat opsional — kosongkan jika tidak ada.',
-    'Klik tombol "+ Tambah" jika memiliki banyak sertifikasi kursus atau menguasai lebih dari 1 bahasa asing.',
+    'Kursus/sertifikasi & bahasa asing wajib dikonfirmasi: isi nama jika ada, atau ketik "-" pada baris 1 jika tidak ada.',
+    'Klik tombol "+ Tambah" jika memiliki banyak sertifikasi kursus atau menguasai lebih dari 1 bahasa asing (10+ entri).',
     'Gunakan format tahun 4 digit (contoh: 2022).'
   ],
   [
@@ -385,7 +385,7 @@ export const REPEATABLE_GROUPS = {
   kursus: {
     labelPrefix: 'Kursus / Sertifikasi',
     fields: [
-      ['nama', 'Nama kursus / sertifikasi', 'text', [], 'Contoh: Pelatihan Sales, Brevet Pajak'],
+      ['nama', 'Nama kursus / sertifikasi', 'text', [], "Nama kursus (ketik '-' jika tidak ada)"],
       ['institusi', 'Penyelenggara / institusi', 'text', [], 'Nama lembaga penyelenggara'],
       ['tahun', 'Tahun', 'text', [], 'Contoh: 2024']
     ]
@@ -393,7 +393,7 @@ export const REPEATABLE_GROUPS = {
   bahasa: {
     labelPrefix: 'Bahasa asing',
     fields: [
-      ['nama', 'Bahasa', 'text', [], 'Contoh: Bahasa Inggris, Mandarin, Jepang'],
+      ['nama', 'Bahasa', 'text', [], "Contoh: Bahasa Inggris (ketik '-' jika tidak ada)"],
       ['lisan', 'Lisan', 'select', ['Kurang', 'Cukup', 'Baik']],
       ['tulisan', 'Tulisan', 'select', ['Kurang', 'Cukup', 'Baik']]
     ]
@@ -403,18 +403,20 @@ export const REPEATABLE_GROUPS = {
 export function buildRepeatableItem(groupKey, idx, openByDefault = false) {
   const cfg = REPEATABLE_GROUPS[groupKey];
   if (!cfg) return '';
-  const inputs = cfg.fields.map(([k, title, type, opts, placeholder]) =>
-    buildField(`${groupKey}_${idx}_${k}`, title, type, opts, false, placeholder || '')
-  );
+  const inputs = cfg.fields.map(([k, title, type, opts, placeholder]) => {
+    const isPrimaryFirst = idx === 0 && k === 'nama';
+    return buildField(`${groupKey}_${idx}_${k}`, title, type, opts, isPrimaryFirst, placeholder || '');
+  });
+  const starBadge = idx === 0 ? reqStar(true) : '';
   const removeBtn =
     idx > 0
       ? `<button type="button" class="row-remove-btn" data-remove-row="${groupKey}" data-row-index="${idx}" title="Hapus baris ini">✕ Hapus</button>`
       : '';
   return `
     <article data-repeat-item="${groupKey}" data-row-index="${idx}">
-      <details ${openByDefault ? 'open' : ''}>
+      <details ${idx === 0 || openByDefault ? 'open' : ''}>
         <summary>
-          <span class="repeat-title">${cfg.labelPrefix} ${idx + 1}</span>
+          <span class="repeat-title">${cfg.labelPrefix} ${idx + 1}${starBadge}</span>
           ${removeBtn}
         </summary>
         ${buildGrid(...inputs)}
@@ -438,11 +440,11 @@ function buildPage3Education() {
       ],
       [0]
     ),
-    '<h3>Pendidikan Non-Formal / Kursus &amp; Sertifikasi <span class="opt-tag">(Opsional)</span></h3>',
-    `<div id="kursusList" data-repeat-list="kursus">${buildRepeatableItem('kursus', 0, false)}</div>`,
+    '<h3>Pendidikan Non-Formal / Kursus &amp; Sertifikasi <span class="opt-tag">(Ketik "-" jika tidak ada)</span></h3>',
+    `<div id="kursusList" data-repeat-list="kursus">${buildRepeatableItem('kursus', 0, true)}</div>`,
     '<button type="button" class="btn-add-row" data-add-row="kursus">+ Tambah Kursus / Sertifikasi</button>',
-    '<h3>Kemampuan Bahasa Asing <span class="opt-tag">(Opsional)</span></h3>',
-    `<div id="bahasaList" data-repeat-list="bahasa">${buildRepeatableItem('bahasa', 0, false)}</div>`,
+    '<h3>Kemampuan Bahasa Asing <span class="opt-tag">(Ketik "-" jika tidak ada)</span></h3>',
+    `<div id="bahasaList" data-repeat-list="bahasa">${buildRepeatableItem('bahasa', 0, true)}</div>`,
     '<button type="button" class="btn-add-row" data-add-row="bahasa">+ Tambah Bahasa Asing</button>'
   ].join('');
 }
