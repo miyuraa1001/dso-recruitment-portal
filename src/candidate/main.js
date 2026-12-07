@@ -7,6 +7,7 @@
 import { callProxy } from '../shared/api-client.js';
 import {
   DOCUMENT_SLOTS,
+  POSISI_OPTIONS,
   SIDEBAR_LABELS,
   NEXT_BUTTON_LABELS,
   STEP_GUIDES,
@@ -128,7 +129,7 @@ function resetAllDocSlots() {
 
 const UPPERCASE_KEYS = new Set(['nama', 'panggilan', 'pemegang']);
 
-function serializeForm() {
+function serializeForm({ resolveCustomPosisi = false } = {}) {
   const result = {};
   for (const el of formEl.elements) {
     if (!el.name || el.type === 'file') continue;
@@ -141,11 +142,20 @@ function serializeForm() {
       result[el.name] = UPPERCASE_KEYS.has(el.name) ? el.value.trim().toUpperCase() : el.value;
     }
   }
+  if (resolveCustomPosisi && result.posisi === 'Lainnya' && result.posisiLainnya) {
+    result.posisi = result.posisiLainnya.trim();
+  }
   return result;
 }
 
 function restoreForm(values) {
-  for (const [key, value] of Object.entries(values || {})) {
+  const normalized = { ...(values || {}) };
+  // Jika mode revisi/draft memuat posisi kustom di luar daftar standar, pilih "Lainnya" + isi kolom ketik sendiri
+  if (normalized.posisi && !POSISI_OPTIONS.includes(normalized.posisi)) {
+    normalized.posisiLainnya = normalized.posisiLainnya || normalized.posisi;
+    normalized.posisi = 'Lainnya';
+  }
+  for (const [key, value] of Object.entries(normalized)) {
     const field = formEl.elements.namedItem(key);
     if (!field) continue;
     if (field instanceof RadioNodeList) {
@@ -204,6 +214,16 @@ function syncNikCheck() {
  * detail kerja 1 wajib jika mengisi nama perusahaan selain '-').
  */
 function syncConditionalRequired() {
+  const posisiVal = $('posisi')?.value || '';
+  const isOtherPosisi = posisiVal === 'Lainnya';
+  const posisiLainWrap = $('posisiLainnyaWrap');
+  const posisiLainInput = $('posisiLainnya');
+  if (posisiLainWrap) posisiLainWrap.hidden = !isOtherPosisi;
+  if (posisiLainInput) {
+    posisiLainInput.required = isOtherPosisi;
+    if (!isOtherPosisi) posisiLainInput.value = '';
+  }
+
   const nikahVal = $('nikah')?.value || '';
   const tglNikah = $('tanggalNikah');
   if (tglNikah) {
@@ -335,6 +355,16 @@ function hasUniqueJobPriorities() {
 
 if (nikInput) {
   nikInput.addEventListener('input', syncNikCheck);
+}
+
+const posisiSelect = $('posisi');
+if (posisiSelect) {
+  posisiSelect.addEventListener('change', () => {
+    syncConditionalRequired();
+    if (posisiSelect.value === 'Lainnya') {
+      $('posisiLainnya')?.focus();
+    }
+  });
 }
 
 const nikahSelect = $('nikah');
@@ -589,7 +619,7 @@ nextBtn.addEventListener('click', async () => {
     const submitRes = await callProxy(
       'submitCandidate',
       {
-        data: serializeForm(),
+        data: serializeForm({ resolveCustomPosisi: true }),
         revisionToken: revisionToken || null,
         signature: signaturePad.toDataURL(),
         uploads

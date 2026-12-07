@@ -319,23 +319,12 @@ function buildPage0Welcome() {
   `;
 }
 
+export const POSISI_OPTIONS = ['Sales', 'Admin', 'Mekanik', 'Lainnya'];
+
 function buildPage1Identity() {
   return buildGrid(
-    buildSelect(
-      'posisi',
-      'Posisi yang dilamar',
-      [
-        'Sales Executive',
-        'Counter Sales',
-        'Kasir / Cashier',
-        'Administrasi',
-        'Accounting',
-        'Service / Mekanik',
-        'Partman / Gudang',
-        'Lainnya'
-      ],
-      true
-    ),
+    buildSelect('posisi', 'Posisi yang dilamar', POSISI_OPTIONS, true),
+    `<label for="posisiLainnya" id="posisiLainnyaWrap" hidden>Sebutkan posisi lainnya${reqStar(true)}<input id="posisiLainnya" name="posisiLainnya" autocomplete="off" type="text" placeholder="Ketik posisi yang dilamar (contoh: Kasir, Partman, Accounting)"></label>`,
     buildRadioField('gender', 'Jenis kelamin', ['Laki-laki', 'Perempuan'], true),
     buildField('nama', 'Nama lengkap (huruf cetak)', 'text', [], true, 'NAMA SESUAI KTP'),
     buildSelect('agama', 'Agama', ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Lainnya'], true),
