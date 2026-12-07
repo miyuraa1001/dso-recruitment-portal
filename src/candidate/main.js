@@ -8,10 +8,12 @@ import { callProxy } from '../shared/api-client.js';
 import {
   DOCUMENT_SLOTS,
   POSISI_OPTIONS,
+  REPEATABLE_GROUPS,
   SIDEBAR_LABELS,
   NEXT_BUTTON_LABELS,
   STEP_GUIDES,
-  buildPagesMarkup
+  buildPagesMarkup,
+  buildRepeatableItem
 } from './schema.js';
 import { createDraftStorage } from './draft-storage.js';
 import { createSignaturePad } from './signature-pad.js';
@@ -148,6 +150,87 @@ function serializeForm({ resolveCustomPosisi = false } = {}) {
   return result;
 }
 
+function getRepeatableContainer(groupKey) {
+  return pagesContainer.querySelector(`[data-repeat-list="${groupKey}"]`);
+}
+
+function appendRepeatableRow(groupKey, openByDefault = true) {
+  const listEl = getRepeatableContainer(groupKey);
+  if (!listEl) return null;
+  const nextIdx = listEl.querySelectorAll(`[data-repeat-item="${groupKey}"]`).length;
+  const temp = document.createElement('div');
+  temp.innerHTML = buildRepeatableItem(groupKey, nextIdx, openByDefault).trim();
+  const article = temp.firstElementChild;
+  if (!article) return null;
+  listEl.appendChild(article);
+  enhanceAllCustomControls(article);
+  return article;
+}
+
+function resetRepeatableGroups() {
+  Object.keys(REPEATABLE_GROUPS).forEach((groupKey) => {
+    const listEl = getRepeatableContainer(groupKey);
+    if (!listEl) return;
+    listEl.innerHTML = buildRepeatableItem(groupKey, 0, false);
+    enhanceAllCustomControls(listEl);
+  });
+}
+
+function ensureRepeatableRowsForValues(values) {
+  Object.keys(REPEATABLE_GROUPS).forEach((groupKey) => {
+    const listEl = getRepeatableContainer(groupKey);
+    if (!listEl) return;
+    const pattern = new RegExp(`^${groupKey}_(\\d+)_`);
+    let maxIdx = 0;
+    for (const [k, v] of Object.entries(values || {})) {
+      const m = pattern.exec(k);
+      if (m && String(v ?? '').trim() !== '') {
+        maxIdx = Math.max(maxIdx, Number(m[1]));
+      }
+    }
+    const currentCount = listEl.querySelectorAll(`[data-repeat-item="${groupKey}"]`).length;
+    for (let i = currentCount; i <= maxIdx; i++) {
+      appendRepeatableRow(groupKey, true);
+    }
+  });
+}
+
+function removeRepeatableRow(groupKey, removeIdx) {
+  const cfg = REPEATABLE_GROUPS[groupKey];
+  const listEl = getRepeatableContainer(groupKey);
+  if (!cfg || !listEl) return;
+  const items = [...listEl.querySelectorAll(`[data-repeat-item="${groupKey}"]`)];
+  if (items.length <= 1 || removeIdx <= 0 || removeIdx >= items.length) return;
+
+  // Kumpulkan nilai baris yang tersisa sebelum re-index agar tidak ada data yang hilang
+  const remainingValues = [];
+  items.forEach((item, idx) => {
+    if (idx === removeIdx) return;
+    const rowData = {};
+    cfg.fields.forEach(([fieldKey]) => {
+      const el = item.querySelector(`[name="${groupKey}_${idx}_${fieldKey}"]`);
+      rowData[fieldKey] = el ? el.value : '';
+    });
+    const isOpen = Boolean(item.querySelector('details')?.open);
+    remainingValues.push({ rowData, isOpen });
+  });
+
+  listEl.innerHTML = remainingValues
+    .map((entry, newIdx) => buildRepeatableItem(groupKey, newIdx, entry.isOpen))
+    .join('');
+  enhanceAllCustomControls(listEl);
+
+  remainingValues.forEach((entry, newIdx) => {
+    cfg.fields.forEach(([fieldKey]) => {
+      const el = listEl.querySelector(`[name="${groupKey}_${newIdx}_${fieldKey}"]`);
+      if (el) el.value = entry.rowData[fieldKey];
+    });
+  });
+
+  syncAllCustomControls(listEl);
+  persistDraft();
+}
+
 function restoreForm(values) {
   const normalized = { ...(values || {}) };
   // Jika mode revisi/draft memuat posisi kustom di luar daftar standar, pilih "Lainnya" + isi kolom ketik sendiri
@@ -155,6 +238,7 @@ function restoreForm(values) {
     normalized.posisiLainnya = normalized.posisiLainnya || normalized.posisi;
     normalized.posisi = 'Lainnya';
   }
+  ensureRepeatableRowsForValues(normalized);
   for (const [key, value] of Object.entries(normalized)) {
     const field = formEl.elements.namedItem(key);
     if (!field) continue;
@@ -421,6 +505,7 @@ clearBtn.addEventListener('click', () => {
   clearTimeout(state.saveTimer);
   draftStorage.clear();
   formEl.reset();
+  resetRepeatableGroups();
   syncNikCheck();
   syncConditionalRequired();
   syncAllCustomControls(formEl);
@@ -489,6 +574,26 @@ pagesContainer.addEventListener('change', async (event) => {
 });
 
 pagesContainer.addEventListener('click', (event) => {
+  const addRowBtn = event.target.closest('button[data-add-row]');
+  if (addRowBtn) {
+    const groupKey = addRowBtn.dataset.addRow;
+    const added = appendRepeatableRow(groupKey, true);
+    if (added) {
+      const firstInput = added.querySelector('input:not(.cc-native-hidden), .cc-trigger');
+      if (firstInput) firstInput.focus();
+      persistDraft();
+    }
+    return;
+  }
+
+  const removeRowBtn = event.target.closest('button[data-remove-row]');
+  if (removeRowBtn) {
+    event.preventDefault();
+    event.stopPropagation();
+    removeRepeatableRow(removeRowBtn.dataset.removeRow, Number(removeRowBtn.dataset.rowIndex));
+    return;
+  }
+
   const removeBtn = event.target.closest('button[data-doc-remove]');
   if (!removeBtn) return;
   resetDocSlotUI(removeBtn.dataset.docRemove);
@@ -630,6 +735,7 @@ nextBtn.addEventListener('click', async () => {
     clearTimeout(state.saveTimer);
     draftStorage.clear();
     formEl.reset();
+    resetRepeatableGroups();
     syncNikCheck();
     syncAllCustomControls(formEl);
     signaturePad.clear();

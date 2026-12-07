@@ -92,8 +92,8 @@ export const STEP_GUIDES = [
   ],
   [
     'Isi riwayat pendidikan terakhir (SMA/Dipl./S1) secara akurat.',
-    'Cantumkan kursus atau pelatihan relevan (isi "-" jika belum pernah mengikuti).',
-    'Pilih tingkat penguasaan bahasa lisan dan tulisan secara jujur.',
+    'Pendidikan non-formal (kursus/sertifikasi) & bahasa asing bersifat opsional — kosongkan jika tidak ada.',
+    'Klik tombol "+ Tambah" jika memiliki banyak sertifikasi kursus atau menguasai lebih dari 1 bahasa asing.',
     'Gunakan format tahun 4 digit (contoh: 2022).'
   ],
   [
@@ -381,6 +381,48 @@ function buildPage2Family() {
   ].join('');
 }
 
+export const REPEATABLE_GROUPS = {
+  kursus: {
+    labelPrefix: 'Kursus / Sertifikasi',
+    fields: [
+      ['nama', 'Nama kursus / sertifikasi', 'text', [], 'Contoh: Pelatihan Sales, Brevet Pajak'],
+      ['institusi', 'Penyelenggara / institusi', 'text', [], 'Nama lembaga penyelenggara'],
+      ['tahun', 'Tahun', 'text', [], 'Contoh: 2024']
+    ]
+  },
+  bahasa: {
+    labelPrefix: 'Bahasa asing',
+    fields: [
+      ['nama', 'Bahasa', 'text', [], 'Contoh: Bahasa Inggris, Mandarin, Jepang'],
+      ['lisan', 'Lisan', 'select', ['Kurang', 'Cukup', 'Baik']],
+      ['tulisan', 'Tulisan', 'select', ['Kurang', 'Cukup', 'Baik']]
+    ]
+  }
+};
+
+export function buildRepeatableItem(groupKey, idx, openByDefault = false) {
+  const cfg = REPEATABLE_GROUPS[groupKey];
+  if (!cfg) return '';
+  const inputs = cfg.fields.map(([k, title, type, opts, placeholder]) =>
+    buildField(`${groupKey}_${idx}_${k}`, title, type, opts, false, placeholder || '')
+  );
+  const removeBtn =
+    idx > 0
+      ? `<button type="button" class="row-remove-btn" data-remove-row="${groupKey}" data-row-index="${idx}" title="Hapus baris ini">✕ Hapus</button>`
+      : '';
+  return `
+    <article data-repeat-item="${groupKey}" data-row-index="${idx}">
+      <details ${openByDefault ? 'open' : ''}>
+        <summary>
+          <span class="repeat-title">${cfg.labelPrefix} ${idx + 1}</span>
+          ${removeBtn}
+        </summary>
+        ${buildGrid(...inputs)}
+      </details>
+    </article>
+  `;
+}
+
 function buildPage3Education() {
   return [
     '<h3>Pendidikan Formal (Minimal isi SMA/SMK)</h3>',
@@ -396,28 +438,12 @@ function buildPage3Education() {
       ],
       [0]
     ),
-    '<h3>Pendidikan Non-Formal (Kursus)</h3>',
-    buildAccordionGroup(
-      'kursus',
-      buildRowLabels(2, 'Kursus'),
-      [
-        ['nama', 'Nama kursus', 'text', [], "Nama kursus (isi '-' jika tidak ada)"],
-        ['institusi', 'Institusi', 'text', [], "Penyelenggara (isi '-' jika tidak ada)"],
-        ['tahun', 'Tahun', 'text', [], "Tahun (isi '-' jika tidak ada)"]
-      ],
-      [0]
-    ),
-    '<h3>Kemampuan Bahasa Asing</h3>',
-    buildAccordionGroup(
-      'bahasa',
-      buildRowLabels(2, 'Bahasa asing'),
-      [
-        ['nama', 'Bahasa', 'text', [], "Contoh: Inggris (isi '-' jika tidak ada)"],
-        ['lisan', 'Lisan', 'select', ['Kurang', 'Cukup', 'Baik']],
-        ['tulisan', 'Tulisan', 'select', ['Kurang', 'Cukup', 'Baik']]
-      ],
-      [0]
-    )
+    '<h3>Pendidikan Non-Formal / Kursus &amp; Sertifikasi <span class="opt-tag">(Opsional)</span></h3>',
+    `<div id="kursusList" data-repeat-list="kursus">${buildRepeatableItem('kursus', 0, false)}</div>`,
+    '<button type="button" class="btn-add-row" data-add-row="kursus">+ Tambah Kursus / Sertifikasi</button>',
+    '<h3>Kemampuan Bahasa Asing <span class="opt-tag">(Opsional)</span></h3>',
+    `<div id="bahasaList" data-repeat-list="bahasa">${buildRepeatableItem('bahasa', 0, false)}</div>`,
+    '<button type="button" class="btn-add-row" data-add-row="bahasa">+ Tambah Bahasa Asing</button>'
   ].join('');
 }
 
