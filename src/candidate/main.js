@@ -50,14 +50,42 @@ const nikInput = $('nik');
 const nikWrap = $('nikWrap');
 const signaturePad = createSignaturePad($('signature'));
 
-const REQUIRED_DOC_SLOTS = DOCUMENT_SLOTS.filter((s) => s.required);
+function isSlotRequired(slot) {
+  if (slot.required) return true;
+  if (slot.conditionalMarried) {
+    return ($('nikah')?.value || '') === 'Menikah';
+  }
+  return false;
+}
+
+function getRequiredDocSlots() {
+  return DOCUMENT_SLOTS.filter((s) => isSlotRequired(s));
+}
+
+function syncDynamicDocBadges() {
+  for (const slot of DOCUMENT_SLOTS) {
+    if (!slot.conditionalMarried) continue;
+    const reqNow = isSlotRequired(slot);
+    const star = $(`docStar_${slot.key}`);
+    if (star) star.innerHTML = reqNow ? '<span class="req-star">*</span>' : '';
+    if (!state.docFiles.has(slot.key)) {
+      const badge = $(`docBadge_${slot.key}`);
+      if (badge) {
+        badge.textContent = reqNow ? 'Wajib (Menikah)' : 'Jika Menikah';
+        badge.className = `doc-upload-badge ${reqNow ? 'req' : 'opt'}`;
+      }
+    }
+  }
+  updateDocUploadSummary();
+}
 
 function updateDocUploadSummary() {
-  const uploadedReqCount = REQUIRED_DOC_SLOTS.filter((s) => state.docFiles.has(s.key)).length;
+  const reqSlots = getRequiredDocSlots();
+  const uploadedReqCount = reqSlots.filter((s) => state.docFiles.has(s.key)).length;
   const counterEl = $('docUploadedCounter');
   if (counterEl) {
-    counterEl.textContent = `${uploadedReqCount} / ${REQUIRED_DOC_SLOTS.length} Wajib Terunggah`;
-    counterEl.classList.toggle('is-complete', uploadedReqCount === REQUIRED_DOC_SLOTS.length);
+    counterEl.textContent = `${uploadedReqCount} / ${reqSlots.length} Wajib Terunggah`;
+    counterEl.classList.toggle('is-complete', uploadedReqCount === reqSlots.length);
   }
 }
 
@@ -72,10 +100,11 @@ function resetDocSlotUI(docKey) {
   if (input) input.value = '';
   if (card) card.classList.remove('is-uploaded', 'is-error');
   if (badge && slot) {
-    badge.textContent = slot.required ? 'Wajib' : 'Opsional';
-    badge.className = `doc-upload-badge ${slot.required ? 'req' : 'opt'}`;
+    const reqNow = isSlotRequired(slot);
+    badge.textContent = reqNow ? (slot.conditionalMarried ? 'Wajib (Menikah)' : 'Wajib') : slot.conditionalMarried ? 'Jika Menikah' : 'Opsional';
+    badge.className = `doc-upload-badge ${reqNow ? 'req' : 'opt'}`;
   }
-  if (info) info.textContent = 'Format PDF / JPG / PNG · Maks. 5 MB';
+  if (info) info.textContent = 'Format PDF (NAMA_POSISI) / JPG / PNG · Maks. 5 MB';
   if (removeBtn) removeBtn.hidden = true;
   updateDocUploadSummary();
 }
@@ -188,6 +217,8 @@ function syncConditionalRequired() {
       if (el) el.required = hasWork;
     });
   }
+
+  syncDynamicDocBadges();
 }
 
 // =========================================================================
@@ -506,14 +537,15 @@ nextBtn.addEventListener('click', async () => {
     return;
   }
 
-  const missingDocs = REQUIRED_DOC_SLOTS.filter((slot) => !state.docFiles.has(slot.key));
+  const reqDocSlots = getRequiredDocSlots();
+  const missingDocs = reqDocSlots.filter((slot) => !state.docFiles.has(slot.key));
   if (missingDocs.length > 0) {
     for (const slot of missingDocs) {
       const card = $(`docCard_${slot.key}`);
       if (card) card.classList.add('is-error');
     }
     const missingNames = missingDocs.map((s) => s.shortLabel).join(', ');
-    setNotice(`Dokumen wajib belum lengkap: ${missingNames}. Harap unggah semua 7 dokumen wajib terlebih dahulu.`);
+    setNotice(`Dokumen wajib belum lengkap: ${missingNames}. Harap unggah semua ${reqDocSlots.length} dokumen wajib terlebih dahulu.`);
     const firstMissingCard = $(`docCard_${missingDocs[0].key}`);
     if (firstMissingCard) firstMissingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
@@ -527,7 +559,7 @@ nextBtn.addEventListener('click', async () => {
   state.busy = true;
   renderStep();
   nextBtn.textContent = 'Mengunggah berkas 0%...';
-  setNotice('Sedang mengunggah 7 berkas dokumen ke server HRD Astra DSO... Mohon tunggu dan jangan tutup halaman ini.', 'info');
+  setNotice(`Sedang mengunggah ${state.docFiles.size} berkas dokumen ke server HRD Astra DSO... Mohon tunggu dan jangan tutup halaman ini.`, 'info');
 
   try {
     const uploads = await uploadAllDocuments(state.docFiles, revisionToken, ({ currentIndex, total, docKey, overallPct }) => {
@@ -566,7 +598,7 @@ nextBtn.addEventListener('click', async () => {
     $('sideBar').style.width = '100%';
     const regIdLine = submitRes?.id ? `\nID Registrasi: ${submitRes.id}` : '';
     setNotice(
-      `✓ Formulir berhasil dikirim.${regIdLine}\nTerima kasih, data dan dokumen E-PKB Anda telah tersimpan untuk proses verifikasi tim HRD Astra DSO.`,
+      `✓ Formulir berhasil dikirim.${regIdLine}\nTerima kasih, data dan dokumen E-PKB Anda telah tersimpan untuk proses verifikasi tim HRD Astra DSO.\n\nPengingat: Harap membawa berkas fisik (CV, Ijazah + Nilai, FC KTP, FC Akte Nikah jika menikah, FC KK, FC NPWP, Foto Latar Merah 3×4 1 lembar, Materai 10.000 2 lembar, SKCK Aktif) beserta berkas aslinya saat verifikasi HRD.`,
       'success'
     );
   } catch (err) {
@@ -595,7 +627,7 @@ async function init() {
       state.step = 1;
       state.blocked = false;
       setNotice(
-        'Mode revisi aktif. Perbaiki data yang diperlukan lalu unggah ulang 7 berkas dokumen wajib dan tanda tangan Anda di Langkah 7.',
+        'Mode revisi aktif. Perbaiki data yang diperlukan lalu unggah ulang seluruh berkas dokumen wajib (format PDF: NAMA_POSISI) dan tanda tangan Anda di Langkah 7.',
         'info'
       );
     } catch {

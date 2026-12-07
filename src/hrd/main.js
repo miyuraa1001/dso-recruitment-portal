@@ -13,16 +13,26 @@ import { escapeHtml, formatWhatsAppPhone } from '../shared/utils.js';
 const $ = (id) => document.getElementById(id);
 
 const MONITORED_DOCS = [
-  { key: 'ktp',       short: 'KTP',     label: 'KTP',                                                    required: true },
-  { key: 'kk',        short: 'KK',      label: 'Kartu Keluarga (KK)',                                    required: true },
-  { key: 'npwp',      short: 'NPWP',    label: 'NPWP',                                                   required: true },
-  { key: 'bank_saqu', short: 'Saqu',    label: 'SS Pembukaan Rekening Bank Saqu (tampak No. Rekening)',  required: true },
-  { key: 'skck',      short: 'SKCK',    label: 'SKCK',                                                   required: true },
-  { key: 'ijazah',    short: 'Ijazah',  label: 'Ijazah',                                                 required: true },
-  { key: 'cv',        short: 'CV',      label: 'CV (Curriculum Vitae)',                                  required: true },
-  { key: 'bpjs_kes',  short: 'BPJS K',  label: 'Kartu BPJS Kesehatan (opsional)',                        required: false },
-  { key: 'bpjs_tk',   short: 'BPJS TK', label: 'Kartu BPJS Ketenagakerjaan (opsional)',                  required: false }
+  { key: 'cv',         short: 'CV',       label: 'CV (Curriculum Vitae)',                                  required: true },
+  { key: 'ijazah',     short: 'Ijazah',   label: 'Ijazah + Nilai (Transkrip)',                             required: true },
+  { key: 'ktp',        short: 'KTP',      label: 'Fotocopy KTP',                                           required: true },
+  { key: 'akte_nikah', short: 'Nikah',    label: 'Fotocopy Akte Nikah (jika sudah menikah)',               required: false, conditionalMarried: true },
+  { key: 'kk',         short: 'KK',       label: 'Fotocopy Kartu Keluarga (KK)',                           required: true },
+  { key: 'npwp',       short: 'NPWP',     label: 'Fotocopy NPWP',                                          required: true },
+  { key: 'foto_merah', short: 'Foto 3×4', label: 'Foto Latar Merah 3×4',                                   required: true },
+  { key: 'skck',       short: 'SKCK',     label: 'SKCK Aktif',                                             required: true },
+  { key: 'bank_saqu',  short: 'Saqu',     label: 'SS Pembukaan Rekening Bank Saqu (tampak No. Rekening)',  required: true },
+  { key: 'bpjs_kes',   short: 'BPJS K',   label: 'Kartu BPJS Kesehatan (opsional)',                        required: false },
+  { key: 'bpjs_tk',    short: 'BPJS TK',  label: 'Kartu BPJS Ketenagakerjaan (opsional)',                  required: false }
 ];
+
+function isDocRequiredForCandidate(doc, candidate) {
+  if (doc.required) return true;
+  if (doc.conditionalMarried) {
+    return /menikah/i.test(String(candidate?.nikah || ''));
+  }
+  return false;
+}
 
 const state = {
   allCandidates: [],
@@ -195,8 +205,10 @@ function syncSelectionUI() {
 
 function renderDocPills(candidate) {
   const files = candidate.files || {};
-  const requiredDocs = MONITORED_DOCS.filter((d) => d.required);
-  const pills = requiredDocs
+  const visibleDocs = MONITORED_DOCS.filter(
+    (d) => d.required || (d.conditionalMarried && (isDocRequiredForCandidate(d, candidate) || Boolean(files[d.key]?.fileId)))
+  );
+  const pills = visibleDocs
     .map((d) => {
       const hasFile = Boolean(files[d.key] && files[d.key].fileId);
       return `<span class="doc-pill ${hasFile ? 'ok' : 'miss'}" title="${escapeHtml(d.label)}: ${hasFile ? 'Terunggah' : 'Belum ada'}">${hasFile ? '✓' : '✕'} ${d.short}</span>`;
@@ -317,21 +329,36 @@ function openDocsModal(candidateId) {
   $('docsModalList').innerHTML = MONITORED_DOCS.map((doc) => {
     const f = files[doc.key];
     const hasFile = Boolean(f && f.fileId);
+    const reqForCand = isDocRequiredForCandidate(doc, candidate);
     const sizeText = hasFile && f.size ? `${(f.size / 1048576).toFixed(2)} MB` : '';
     const viewUrl = hasFile ? `https://drive.google.com/file/d/${encodeURIComponent(f.fileId)}/view` : '';
-    const rowCls = hasFile ? 'is-ok' : doc.required ? 'is-missing' : '';
+    const rowCls = hasFile ? 'is-ok' : reqForCand ? 'is-missing' : '';
+    const missingLabel = doc.conditionalMarried
+      ? reqForCand
+        ? 'Belum diunggah (Wajib - Menikah)'
+        : 'Tidak diperlukan (Belum Menikah)'
+      : reqForCand
+        ? 'Belum diunggah (Wajib)'
+        : 'Tidak diunggah (Opsional)';
+    const badgeLabel = hasFile
+      ? '✓ Ada'
+      : reqForCand
+        ? '✕ Kosong'
+        : doc.conditionalMarried
+          ? 'Jika Menikah'
+          : 'Opsional';
 
     return `
       <div class="doc-monitor-row ${rowCls}">
         <div class="min-w-0 flex-1">
           <div class="text-xs font-bold text-[#10254b]">${escapeHtml(doc.label)}</div>
           <div class="text-[11px] text-slate-500 truncate">
-            ${hasFile ? `${escapeHtml(f.fileName || doc.short)}${sizeText ? ` · ${sizeText}` : ''}` : doc.required ? 'Belum diunggah (Wajib)' : 'Tidak diunggah (Opsional)'}
+            ${hasFile ? `${escapeHtml(f.fileName || doc.short)}${sizeText ? ` · ${sizeText}` : ''}` : missingLabel}
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <span class="doc-pill ${hasFile ? 'ok' : doc.required ? 'miss' : ''}">
-            ${hasFile ? '✓ Ada' : doc.required ? '✕ Kosong' : 'Opsional'}
+          <span class="doc-pill ${hasFile ? 'ok' : reqForCand ? 'miss' : ''}">
+            ${badgeLabel}
           </span>
           ${hasFile ? `<a href="${viewUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-xs">Buka Berkas</a>` : ''}
         </div>

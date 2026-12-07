@@ -7,14 +7,38 @@
 
 import { escapeHtml, formatWhatsAppPhone } from '../shared/utils.js';
 
-const TEMPLATE_STORAGE_KEY = 'epkb_hrd_wa_template_v1';
+const TEMPLATE_STORAGE_KEY = 'epkb_hrd_wa_template_v2';
 
 export const DEFAULT_WA_TEMPLATE = `Halo {NAMA},
 
 Selamat! Anda diundang untuk melengkapi Formulir Penerimaan Karyawan Baru (E-PKB) PT Astra International Tbk — Daihatsu Sales Operation (DSO).
 
-Silakan isi formulir digital dan unggah berkas persyaratan secara terpisah (KTP, KK, NPWP, SS Pembukaan Rekening Bank Saqu yang tampak No. Rekening, SKCK, Ijazah, dan CV dalam format PDF/JPG/PNG) melalui tautan resmi berikut:
+1. PERSIAPAN DOKUMEN PDF (SEBELUM MENGISI FORMULIR):
+Harap scan terlebih dahulu berkas berikut ke dalam format PDF dengan penamaan file NAMA_POSISI (contoh: BUDI_SALES_KTP.pdf) untuk diunggah pada masing-masing kolom di formulir:
+- CV
+- Ijazah + Nilai (Transkrip)
+- Fotocopy KTP
+- Fotocopy Akte Nikah (jika sudah menikah)
+- Fotocopy Kartu Keluarga (KK)
+- Fotocopy NPWP
+- Foto Latar Merah 3x4
+- SKCK Aktif
+- SS Pembukaan Rekening Bank Saqu (tampak No. Rekening)
+
+Tautan Formulir Resmi E-PKB:
 {LINK}
+
+2. PENGINGAT BERKAS FISIK & BERKAS ASLI (WAJIB DIBAWA NANTI):
+Harap menyiapkan dan membawa berkas fisik berikut beserta BERKAS ASLINYA saat verifikasi ke HRD:
+- CV
+- Ijazah + Nilai
+- Fotocopy KTP
+- Fotocopy Akte Nikah (jika sudah menikah)
+- Fotocopy Kartu Keluarga (KK)
+- Fotocopy NPWP
+- Foto Latar Merah 3x4 = 1 Lembar
+- Materai 10.000 = 2 Lembar
+- SKCK Aktif
 
 Mohon pastikan seluruh data diisi sesuai KTP dan dokumen resmi. Terima kasih.
 

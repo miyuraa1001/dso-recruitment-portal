@@ -4,15 +4,29 @@
  */
 
 export const DOCUMENT_SLOTS = [
-  { key: 'ktp',       shortLabel: 'KTP',    label: 'KTP',                                                      required: true,  hint: 'Foto/scan e-KTP asli yang terbaca jelas (PDF/JPG/PNG)' },
-  { key: 'kk',        shortLabel: 'KK',     label: 'Kartu Keluarga (KK)',                                      required: true,  hint: 'Scan/foto Kartu Keluarga lengkap (PDF/JPG/PNG)' },
-  { key: 'npwp',      shortLabel: 'NPWP',   label: 'NPWP',                                                     required: true,  hint: 'Scan/foto kartu atau e-NPWP (PDF/JPG/PNG)' },
-  { key: 'bank_saqu', shortLabel: 'Saqu',   label: 'SS Pembukaan Rekening Bank Saqu (tampak No. Rekening)',    required: true,  hint: 'Screenshot aplikasi Bank Saqu yang menampilkan Nomor Rekening & Nama Anda' },
-  { key: 'skck',      shortLabel: 'SKCK',   label: 'SKCK',                                                     required: true,  hint: 'Scan/foto SKCK aktif (PDF/JPG/PNG)' },
-  { key: 'ijazah',    shortLabel: 'Ijazah', label: 'Ijazah',                                                   required: true,  hint: 'Scan/foto Ijazah pendidikan terakhir (PDF/JPG/PNG)' },
-  { key: 'cv',        shortLabel: 'CV',     label: 'CV (Curriculum Vitae)',                                    required: true,  hint: 'Daftar Riwayat Hidup terbaru dalam format PDF/JPG/PNG' },
-  { key: 'bpjs_kes',  shortLabel: 'BPJS K', label: 'Kartu BPJS Kesehatan (jika ada)',                          required: false, hint: 'Opsional — unggah jika sudah memiliki kartu BPJS Kesehatan' },
-  { key: 'bpjs_tk',   shortLabel: 'BPJS TK',label: 'Kartu BPJS Ketenagakerjaan / KPJ (jika ada)',              required: false, hint: 'Opsional — unggah jika sudah memiliki kartu BPJS TK/KPJ' }
+  { key: 'cv',         shortLabel: 'CV',         label: 'CV (Curriculum Vitae)',                                    required: true,  hint: 'Scan PDF Daftar Riwayat Hidup terbaru (format nama: NAMA_POSISI)' },
+  { key: 'ijazah',     shortLabel: 'Ijazah',     label: 'Ijazah + Nilai (Transkrip)',                               required: true,  hint: 'Scan PDF Ijazah & Daftar Nilai/Transkrip pendidikan terakhir' },
+  { key: 'ktp',        shortLabel: 'KTP',        label: 'Fotocopy KTP',                                             required: true,  hint: 'Scan PDF/foto e-KTP yang terbaca jelas (format nama: NAMA_POSISI)' },
+  { key: 'akte_nikah', shortLabel: 'Akte Nikah', label: 'Fotocopy Akte Nikah (jika sudah menikah)',                 required: false, conditionalMarried: true, hint: 'Wajib diunggah jika status pernikahan Menikah (scan PDF Akte/Buku Nikah)' },
+  { key: 'kk',         shortLabel: 'KK',         label: 'Fotocopy Kartu Keluarga (KK)',                             required: true,  hint: 'Scan PDF Kartu Keluarga lengkap yang terbaca jelas' },
+  { key: 'npwp',       shortLabel: 'NPWP',       label: 'Fotocopy NPWP',                                            required: true,  hint: 'Scan PDF kartu atau e-NPWP yang terbaca jelas' },
+  { key: 'foto_merah', shortLabel: 'Foto 3×4',   label: 'Foto Latar Merah 3×4',                                     required: true,  hint: 'Pas foto terbaru latar belakang merah (PDF / JPG / PNG)' },
+  { key: 'skck',       shortLabel: 'SKCK',       label: 'SKCK Aktif',                                               required: true,  hint: 'Scan PDF SKCK yang masih berlaku/aktif' },
+  { key: 'bank_saqu',  shortLabel: 'Saqu',       label: 'SS Pembukaan Rekening Bank Saqu (tampak No. Rekening)',    required: true,  hint: 'Screenshot/PDF aplikasi Bank Saqu yang menampilkan Nomor Rekening & Nama Anda' },
+  { key: 'bpjs_kes',   shortLabel: 'BPJS K',     label: 'Kartu BPJS Kesehatan (jika ada)',                          required: false, hint: 'Opsional — unggah jika sudah memiliki kartu BPJS Kesehatan' },
+  { key: 'bpjs_tk',    shortLabel: 'BPJS TK',    label: 'Kartu BPJS Ketenagakerjaan / KPJ (jika ada)',              required: false, hint: 'Opsional — unggah jika sudah memiliki kartu BPJS TK/KPJ' }
+];
+
+export const PHYSICAL_DOCS_LIST = [
+  'CV (Curriculum Vitae)',
+  'Ijazah + Nilai (Transkrip Nilai)',
+  'Fotocopy KTP',
+  'Fotocopy Akte Nikah (jika sudah menikah)',
+  'Fotocopy Kartu Keluarga (KK)',
+  'Fotocopy NPWP',
+  'Foto Latar Merah 3×4 = 1 Lembar',
+  'Materai 10.000 = 2 Lembar',
+  'SKCK Aktif'
 ];
 
 export const REQUIRED_DOCS = DOCUMENT_SLOTS.map((d) => d.label);
@@ -59,10 +73,10 @@ export const NEXT_BUTTON_LABELS = [
 
 export const STEP_GUIDES = [
   [
-    'Siapkan 7 dokumen wajib dalam file terpisah (PDF, JPG, atau PNG, maks. 5 MB/file).',
-    'Pastikan SS Pembukaan Rekening Bank Saqu menampilkan Nomor Rekening secara jelas.',
+    'Scan terlebih dahulu seluruh berkas ke format PDF (penamaan: NAMA_POSISI, contoh: BUDI_SALES.pdf) sebelum mulai mengisi.',
+    'Wajib siapkan: CV, Ijazah + Nilai, KTP, Akte Nikah (jika menikah), KK, NPWP, Foto Latar Merah, SKCK Aktif, & SS Rekening Bank Saqu.',
     'Centang opsi draft jika menggunakan perangkat pribadi.',
-    'Dokumen tidak perlu digabung — unggah pada kolom masing-masing di Langkah 7.'
+    'Jangan lupa siapkan berkas fisik + berkas asli (termasuk Foto 3×4 latar merah 1 lembar & Materai 10.000 2 lembar) untuk dibawa saat verifikasi.'
   ],
   [
     'Isi data sesuai KTP dan dokumen resmi.',
@@ -96,8 +110,8 @@ export const STEP_GUIDES = [
   ],
   [
     'Pastikan nomor rekening Bank Saqu & nama pemegang sudah benar.',
-    'Unggah ke-7 dokumen wajib pada kolom masing-masing (PDF/JPG/PNG, maks. 5 MB/berkas).',
-    'Pastikan SS Pembukaan Rekening Bank Saqu jelas terlihat nomor rekeningnya.',
+    'Unggah setiap berkas PDF pada kolomnya masing-masing (format nama file: NAMA_POSISI, maks. 5 MB/berkas; JPG/PNG juga diterima).',
+    'Jika status Menikah, wajib mengunggah Fotocopy Akte Nikah. Pastikan SS Bank Saqu jelas menampilkan No. Rekening.',
     'Bubuhkan tanda tangan digital rapi sebelum menekan Simpan & Kirim.'
   ]
 ];
@@ -238,14 +252,20 @@ function buildAccordionGroup(prefix, labels, fields, requiredRowIndexes = [], re
 
 function buildPage0Welcome() {
   const docsHtml = DOCUMENT_SLOTS.map(
-    (doc) => `
+    (doc) => {
+      const tagLabel = doc.required ? 'Wajib' : doc.conditionalMarried ? 'Jika Menikah' : 'Opsional';
+      const tagCls = doc.required ? '' : doc.conditionalMarried ? 'cond' : 'opt';
+      return `
       <div class="prep-doc-item">
         <span class="prep-box-icon" aria-hidden="true"></span>
         <span>${doc.label}</span>
-        <span class="prep-doc-tag ${doc.required ? '' : 'opt'}">${doc.required ? 'Wajib' : 'Opsional'}</span>
+        <span class="prep-doc-tag ${tagCls}">${tagLabel}</span>
       </div>
-    `
+    `;
+    }
   ).join('');
+
+  const physicalHtml = PHYSICAL_DOCS_LIST.map((item) => `<li>${item}</li>`).join('');
 
   return `
     <div class="prep-cards">
@@ -270,14 +290,20 @@ function buildPage0Welcome() {
     </div>
 
     <div class="prep-doc-box">
-      <p class="prep-doc-title">Berkas terpisah per kolom (PDF / JPG / PNG · maks. 5 MB per berkas)</p>
-      <p class="prep-doc-sub">Siapkan dokumen berikut untuk diunggah satu per satu di langkah terakhir:</p>
+      <p class="prep-doc-title">Scan PDF Siap Unggah (Format Nama: NAMA_POSISI · Maks. 5 MB/berkas)</p>
+      <p class="prep-doc-sub">Scan terlebih dahulu seluruh berkas berikut ke format PDF (JPG/PNG juga diterima) sebelum memulai pengisian:</p>
       <div class="prep-doc-list">${docsHtml}</div>
     </div>
 
     <div class="prep-info-banner">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1055c4" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-      <span>Setiap berkas diunggah pada kolomnya masing-masing (tidak perlu digabung). Pastikan foto/scan terbaca jelas.</span>
+      <span>Setiap berkas diunggah terpisah pada kolomnya di Langkah 7 dengan format nama <strong>NAMA_POSISI</strong> (contoh: <code>BUDI_SALES_KTP.pdf</code>).</span>
+    </div>
+
+    <div class="prep-physical-box">
+      <p class="prep-physical-title">Pengingat Berkas Fisik &amp; Asli (Wajib Dibawa Saat Verifikasi HRD)</p>
+      <p class="prep-physical-sub">Selain unggah PDF di formulir ini, harap siapkan berkas fisik berikut beserta <strong>berkas aslinya</strong> untuk dibawa nanti:</p>
+      <ul class="prep-physical-list">${physicalHtml}</ul>
     </div>
 
     <div class="consent-stack">
@@ -287,7 +313,7 @@ function buildPage0Welcome() {
       </label>
       <label class="consent-card">
         <input id="ready" type="checkbox" required>
-        <span>Saya siap mengisi formulir dan memahami penggunaan data untuk proses rekrutmen.</span>
+        <span>Saya telah menyiapkan scan PDF berkas persyaratan, siap mengisi formulir, dan memahami penggunaan data untuk proses rekrutmen.</span>
       </label>
     </div>
   `;
@@ -498,11 +524,11 @@ function buildPage6BankAndSignature() {
       <div class="doc-upload-card" id="docCard_${slot.key}" data-doc-key="${slot.key}">
         <div class="doc-upload-head">
           <div>
-            <strong class="doc-upload-title">${slot.label}${slot.required ? reqStar(true) : ''}</strong>
+            <strong class="doc-upload-title">${slot.label}<span id="docStar_${slot.key}">${slot.required ? reqStar(true) : ''}</span></strong>
             <span class="doc-upload-hint">${slot.hint}</span>
           </div>
           <span class="doc-upload-badge ${slot.required ? 'req' : 'opt'}" id="docBadge_${slot.key}">
-            ${slot.required ? 'Wajib' : 'Opsional'}
+            ${slot.required ? 'Wajib' : slot.conditionalMarried ? 'Jika Menikah' : 'Opsional'}
           </span>
         </div>
         <div class="doc-upload-input-row">
@@ -514,7 +540,7 @@ function buildPage6BankAndSignature() {
           >
           <button type="button" class="doc-remove-btn" id="docRemove_${slot.key}" data-doc-remove="${slot.key}" hidden title="Hapus berkas">✕</button>
         </div>
-        <small class="doc-upload-info" id="docInfo_${slot.key}">Format PDF / JPG / PNG · Maks. 5 MB</small>
+        <small class="doc-upload-info" id="docInfo_${slot.key}">Format PDF (NAMA_POSISI) / JPG / PNG · Maks. 5 MB</small>
       </div>
     `
   ).join('');
@@ -538,8 +564,8 @@ function buildPage6BankAndSignature() {
     )}
     <article>
       <div class="doc-section-head">
-        <h3>Unggah Dokumen Persyaratan (Terpisah per Kolom)</h3>
-        <span class="doc-counter-pill" id="docUploadedCounter">0 / 7 Wajib Terunggah</span>
+        <h3>Unggah Berkas PDF Persyaratan (Format Nama: NAMA_POSISI)</h3>
+        <span class="doc-counter-pill" id="docUploadedCounter">0 / 8 Wajib Terunggah</span>
       </div>
       <div class="doc-upload-grid">${uploadCardsHtml}</div>
     </article>
