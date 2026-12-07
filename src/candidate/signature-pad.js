@@ -10,9 +10,11 @@ export function createSignaturePad(canvas) {
   const ctx = canvas.getContext('2d');
   ctx.lineWidth = 4;
   ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
   ctx.strokeStyle = '#111827';
 
   let isDrawing = false;
+  let activePointerId = null;
   let hasInk = false;
 
   function getPoint(event) {
@@ -25,26 +27,44 @@ export function createSignaturePad(canvas) {
 
   canvas.addEventListener('pointerdown', (event) => {
     if (isDrawing) return;
+    event.preventDefault();
     isDrawing = true;
-    canvas.setPointerCapture(event.pointerId);
+    activePointerId = event.pointerId;
+    ctx.lineWidth = event.pointerType === 'touch' || event.pointerType === 'pen' ? 5 : 4;
+    try {
+      canvas.setPointerCapture(event.pointerId);
+    } catch {
+      // Abaikan jika browser tidak mendukung pointer capture penuh
+    }
+    const [x, y] = getPoint(event);
     ctx.beginPath();
-    ctx.moveTo(...getPoint(event));
+    ctx.moveTo(x, y);
+    // Pastikan sentuhan singkat/titik tetap terekam rapi di Android & iOS
+    ctx.lineTo(x + 0.1, y + 0.1);
+    ctx.stroke();
+    hasInk = true;
   });
 
   canvas.addEventListener('pointermove', (event) => {
-    if (!isDrawing) return;
+    if (!isDrawing || (activePointerId !== null && event.pointerId !== activePointerId)) return;
+    event.preventDefault();
     ctx.lineTo(...getPoint(event));
     ctx.stroke();
     hasInk = true;
   });
 
-  const stopDrawing = () => {
+  const stopDrawing = (event) => {
+    if (activePointerId !== null && event && event.pointerId !== activePointerId) return;
     isDrawing = false;
+    activePointerId = null;
   };
 
   canvas.addEventListener('pointerup', stopDrawing);
   canvas.addEventListener('pointercancel', stopDrawing);
-  canvas.addEventListener('lostpointercapture', stopDrawing);
+  canvas.addEventListener('lostpointercapture', () => {
+    isDrawing = false;
+    activePointerId = null;
+  });
 
   return {
     /** @returns {boolean} */
@@ -57,6 +77,7 @@ export function createSignaturePad(canvas) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       hasInk = false;
       isDrawing = false;
+      activePointerId = null;
     },
 
     /** @returns {string} Data URL PNG transparan */
