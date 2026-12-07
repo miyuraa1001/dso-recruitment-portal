@@ -94,12 +94,14 @@ export async function fetchCandidateArchiveFiles(candidate, onStep, onUnauthoriz
     files.push({ name: '00_Lampiran_Berkas_Kandidat.pdf', bytes });
   }
 
-  const fallbackName = String(candidate.nama || 'Kandidat').replace(/[^a-zA-Z0-9]+/g, '_');
+  const fallbackNama = String(candidate.nama || 'KANDIDAT').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').toUpperCase();
+  const fallbackPosisi = String(candidate.posisi || 'POSISI').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').toUpperCase();
+  const fallbackName = `${fallbackNama}_${fallbackPosisi}`;
   return { files, safeName: res.safeName || fallbackName };
 }
 
 /**
- * Mengekspor paket .ZIP untuk satu kandidat (PKB_DSO_[Nama].zip).
+ * Mengekspor paket .ZIP untuk satu kandidat (PKB_[NAMA]_[POSISI].zip).
  */
 export async function exportSingleCandidateZip(candidate, { onProgress, onUnauthorized }) {
   const { files, safeName } = await fetchCandidateArchiveFiles(
@@ -115,7 +117,7 @@ export async function exportSingleCandidateZip(candidate, { onProgress, onUnauth
   }
 
   const blob = await zip.generateAsync({ type: 'blob' });
-  const filename = `PKB_DSO_${safeName}.zip`;
+  const filename = `PKB_${safeName}.zip`;
   triggerBlobDownload(blob, filename);
   return filename;
 }

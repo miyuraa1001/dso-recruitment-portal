@@ -4,17 +4,17 @@
  */
 
 export const DOCUMENT_SLOTS = [
-  { key: 'cv',         shortLabel: 'CV',         label: 'CV (Curriculum Vitae)',                                    required: true,  hint: 'Scan PDF Daftar Riwayat Hidup terbaru (format nama: NAMA_POSISI)' },
-  { key: 'ijazah',     shortLabel: 'Ijazah',     label: 'Ijazah + Nilai (Transkrip)',                               required: true,  hint: 'Scan PDF Ijazah & Daftar Nilai/Transkrip pendidikan terakhir' },
-  { key: 'ktp',        shortLabel: 'KTP',        label: 'Fotocopy KTP',                                             required: true,  hint: 'Scan PDF/foto e-KTP yang terbaca jelas (format nama: NAMA_POSISI)' },
-  { key: 'akte_nikah', shortLabel: 'Akte Nikah', label: 'Fotocopy Akte Nikah (jika sudah menikah)',                 required: false, conditionalMarried: true, hint: 'Wajib diunggah jika status pernikahan Menikah (scan PDF Akte/Buku Nikah)' },
-  { key: 'kk',         shortLabel: 'KK',         label: 'Fotocopy Kartu Keluarga (KK)',                             required: true,  hint: 'Scan PDF Kartu Keluarga lengkap yang terbaca jelas' },
-  { key: 'npwp',       shortLabel: 'NPWP',       label: 'Fotocopy NPWP',                                            required: true,  hint: 'Scan PDF kartu atau e-NPWP yang terbaca jelas' },
-  { key: 'foto_merah', shortLabel: 'Foto 3×4',   label: 'Foto Latar Merah 3×4',                                     required: true,  hint: 'Pas foto terbaru latar belakang merah (PDF / JPG / PNG)' },
-  { key: 'skck',       shortLabel: 'SKCK',       label: 'SKCK Aktif',                                               required: true,  hint: 'Scan PDF SKCK yang masih berlaku/aktif' },
-  { key: 'bank_saqu',  shortLabel: 'Saqu',       label: 'SS Pembukaan Rekening Bank Saqu (tampak No. Rekening)',    required: true,  hint: 'Screenshot/PDF aplikasi Bank Saqu yang menampilkan Nomor Rekening & Nama Anda' },
-  { key: 'bpjs_kes',   shortLabel: 'BPJS K',     label: 'Kartu BPJS Kesehatan (jika ada)',                          required: false, hint: 'Opsional — unggah jika sudah memiliki kartu BPJS Kesehatan' },
-  { key: 'bpjs_tk',    shortLabel: 'BPJS TK',    label: 'Kartu BPJS Ketenagakerjaan / KPJ (jika ada)',              required: false, hint: 'Opsional — unggah jika sudah memiliki kartu BPJS TK/KPJ' }
+  { key: 'cv',         code: 'CV',                   shortLabel: 'CV',         label: 'CV (Curriculum Vitae)',                                    required: true,  hint: 'Scan PDF Daftar Riwayat Hidup terbaru (otomatis dinamai NAMA_POSISI_CV)' },
+  { key: 'ijazah',     code: 'IJAZAH_NILAI',         shortLabel: 'Ijazah',     label: 'Ijazah + Nilai (Transkrip)',                               required: true,  hint: 'Scan PDF Ijazah & Daftar Nilai/Transkrip pendidikan terakhir' },
+  { key: 'ktp',        code: 'KTP',                  shortLabel: 'KTP',        label: 'Fotocopy KTP',                                             required: true,  hint: 'Scan PDF/foto e-KTP yang terbaca jelas (otomatis dinamai NAMA_POSISI_KTP)' },
+  { key: 'akte_nikah', code: 'AKTE_NIKAH',           shortLabel: 'Akte Nikah', label: 'Fotocopy Akte Nikah (jika sudah menikah)',                 required: false, conditionalMarried: true, hint: 'Wajib diunggah jika status pernikahan Menikah (scan PDF Akte/Buku Nikah)' },
+  { key: 'kk',         code: 'KK',                   shortLabel: 'KK',         label: 'Fotocopy Kartu Keluarga (KK)',                             required: true,  hint: 'Scan PDF Kartu Keluarga lengkap yang terbaca jelas' },
+  { key: 'npwp',       code: 'NPWP',                 shortLabel: 'NPWP',       label: 'Fotocopy NPWP',                                            required: true,  hint: 'Scan PDF kartu atau e-NPWP yang terbaca jelas' },
+  { key: 'foto_merah', code: 'FOTO_LATAR_MERAH',     shortLabel: 'Foto 3×4',   label: 'Foto Latar Merah 3×4',                                     required: true,  hint: 'Pas foto terbaru latar belakang merah (PDF / JPG / PNG)' },
+  { key: 'skck',       code: 'SKCK',                 shortLabel: 'SKCK',       label: 'SKCK Aktif',                                               required: true,  hint: 'Scan PDF SKCK yang masih berlaku/aktif' },
+  { key: 'bank_saqu',  code: 'SS_BANK_SAQU',         shortLabel: 'Saqu',       label: 'SS Pembukaan Rekening Bank Saqu (tampak No. Rekening)',    required: true,  hint: 'Screenshot/PDF aplikasi Bank Saqu yang menampilkan Nomor Rekening & Nama Anda' },
+  { key: 'bpjs_kes',   code: 'BPJS_KESEHATAN',       shortLabel: 'BPJS K',     label: 'Kartu BPJS Kesehatan (jika ada)',                          required: false, hint: 'Opsional — unggah jika sudah memiliki kartu BPJS Kesehatan' },
+  { key: 'bpjs_tk',    code: 'BPJS_KETENAGAKERJAAN', shortLabel: 'BPJS TK',    label: 'Kartu BPJS Ketenagakerjaan / KPJ (jika ada)',              required: false, hint: 'Opsional — unggah jika sudah memiliki kartu BPJS TK/KPJ' }
 ];
 
 export const PHYSICAL_DOCS_LIST = [
@@ -297,7 +297,7 @@ function buildPage0Welcome() {
 
     <div class="prep-info-banner">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1055c4" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-      <span>Setiap berkas diunggah terpisah pada kolomnya di Langkah 7 dengan format nama <strong>NAMA_POSISI</strong> (contoh: <code>BUDI_SALES_KTP.pdf</code>).</span>
+      <span>Setiap berkas diunggah terpisah di Langkah 7 dan <strong>nama file otomatis dirapikan sistem</strong> menjadi format <code>NAMA_POSISI_JENISDOKUMEN</code> (contoh: <code>BUDI_SALES_KTP.pdf</code>).</span>
     </div>
 
     <div class="prep-physical-box">

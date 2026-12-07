@@ -590,7 +590,13 @@ pagesContainer.addEventListener('change', async (event) => {
     badge.className = 'doc-upload-badge done';
   }
   if (info) {
-    info.textContent = `${file.name} · ${(file.size / 1048576).toFixed(2)} MB`;
+    const slot = DOCUMENT_SLOTS.find((s) => s.key === docKey);
+    const rawNama = ($('nama')?.value || 'NAMA').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'NAMA';
+    const rawPosisiVal = $('posisi')?.value === 'Lainnya' ? ($('posisiLainnya')?.value || 'POSISI') : ($('posisi')?.value || 'POSISI');
+    const rawPosisi = rawPosisiVal.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'POSISI';
+    const ext = check.mimeType === 'image/jpeg' ? '.jpg' : check.mimeType === 'image/png' ? '.png' : '.pdf';
+    const autoName = `${rawNama}_${rawPosisi}_${slot?.code || docKey.toUpperCase()}${ext}`;
+    info.textContent = `Otomatis disimpan: ${autoName} · ${(file.size / 1048576).toFixed(2)} MB`;
   }
   if (removeBtn) removeBtn.hidden = false;
   updateDocUploadSummary();
