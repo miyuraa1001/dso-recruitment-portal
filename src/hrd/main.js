@@ -9,6 +9,11 @@ import { exportSingleCandidateZip, exportBulkCandidatesZip } from './zip-exporte
 import { initHrdPwa } from './pwa.js';
 import { initWaSender } from './wa-sender.js';
 import { escapeHtml, formatWhatsAppPhone } from '../shared/utils.js';
+import {
+  enhanceAllCustomControls,
+  syncAllCustomControls,
+  closeActiveCustomOverlay
+} from '../shared/custom-controls.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -307,6 +312,7 @@ function openHrdModal(candidateId) {
   $('f_tglMasuk').value = hrd.tglMasuk || '';
   $('f_tglDpa').value = hrd.tglDpa || '';
   $('f_gajiDpa').value = hrd.gajiDpa || '';
+  syncAllCustomControls($('hrdModal'));
   $('hrdFormMsg').classList.add('hidden');
   $('hrdModal').hidden = false;
 }
@@ -374,6 +380,7 @@ function closeDocsModal() {
 }
 
 function closeAllModals() {
+  closeActiveCustomOverlay();
   $('docsModal').hidden = true;
   $('hrdModal').hidden = true;
   $('revModal').hidden = true;
@@ -560,6 +567,7 @@ function bindEvents() {
     $('searchInput').value = '';
     $('dateFrom').value = '';
     $('dateTo').value = '';
+    syncAllCustomControls(document);
     setActiveStatus('ALL');
   });
 
@@ -677,6 +685,7 @@ async function bootstrap() {
     iosModal: $('iosInstallModal')
   });
   initWaSender();
+  enhanceAllCustomControls(document);
   bindEvents();
 
   if (getSessionToken()) {

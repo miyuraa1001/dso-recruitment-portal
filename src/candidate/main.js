@@ -15,6 +15,12 @@ import {
 import { createDraftStorage } from './draft-storage.js';
 import { createSignaturePad } from './signature-pad.js';
 import { validateDocumentFile, uploadAllDocuments } from './pdf-uploader.js';
+import {
+  enhanceAllCustomControls,
+  syncAllCustomControls,
+  focusInvalidCustomControl,
+  closeActiveCustomOverlay
+} from '../shared/custom-controls.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -41,8 +47,9 @@ const state = {
   saveTimer: null
 };
 
-// 1. Render seluruh 7 layar formulir
+// 1. Render seluruh 7 layar formulir & ubah semua dropdown/kalender menjadi komponen custom seragam
 pagesContainer.innerHTML = buildPagesMarkup();
+enhanceAllCustomControls(pagesContainer);
 
 const allowDraftCheckbox = $('allowDraft');
 const readyCheckbox = $('ready');
@@ -151,6 +158,7 @@ function restoreForm(values) {
   }
   syncNikCheck();
   syncConditionalRequired();
+  syncAllCustomControls(formEl);
 }
 
 function formatSavedTime(date = new Date()) {
@@ -247,6 +255,7 @@ function renderMobileTabs() {
 }
 
 function renderStep() {
+  closeActiveCustomOverlay();
   if (state.step > 0) state.lastFormStep = state.step;
   const currentNum = state.step + 1; // 1..7
   const pct = Math.round((currentNum / 7) * 100);
@@ -304,8 +313,10 @@ function validateStep(stepIndex) {
     if (!el.checkValidity()) {
       const parentDetails = el.closest('details');
       if (parentDetails) parentDetails.open = true;
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.reportValidity();
+      if (!focusInvalidCustomControl(el)) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.reportValidity();
+      }
       setNotice('Harap lengkapi seluruh kolom pertanyaan wajib bertanda (*) terlebih dahulu.');
       return false;
     }
@@ -381,6 +392,8 @@ clearBtn.addEventListener('click', () => {
   draftStorage.clear();
   formEl.reset();
   syncNikCheck();
+  syncConditionalRequired();
+  syncAllCustomControls(formEl);
   resetAllDocSlots();
   signaturePad.clear();
   setAutosaveVisible(false);
@@ -588,6 +601,7 @@ nextBtn.addEventListener('click', async () => {
     draftStorage.clear();
     formEl.reset();
     syncNikCheck();
+    syncAllCustomControls(formEl);
     signaturePad.clear();
     resetAllDocSlots();
     formEl.hidden = true;
