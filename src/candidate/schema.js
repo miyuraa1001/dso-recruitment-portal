@@ -130,10 +130,13 @@ export const FLK_JOB_FIELDS = [
 ];
 
 const FAMILY_ROW_FIELDS = [
-  ['nama', 'Nama'],
+  ['nama', 'Nama lengkap', 'text', [], 'Nama lengkap anggota keluarga'],
+  ['nik', 'NIK (16 digit, untuk BPJS)', 'text', [], '16 digit NIK (opsional)'],
+  ['gender', 'Jenis kelamin (L/P)', 'select', ['L', 'P']],
+  ['tempatLahir', 'Tempat lahir', 'text', [], 'Kota tempat lahir'],
   ['lahir', 'Tanggal lahir', 'date'],
-  ['pekerjaan', 'Pekerjaan'],
-  ['alamat', 'Alamat']
+  ['pekerjaan', 'Pekerjaan', 'text', [], 'Contoh: Karyawan / IRT / Pelajar'],
+  ['alamat', 'Alamat', 'text', [], 'Alamat tempat tinggal']
 ];
 
 // =========================================================================
@@ -162,11 +165,12 @@ function buildField(key, label, type = 'text', options = [], required = false, p
   const autoAttr = `autocomplete="${AUTOCOMPLETE_MAP[key] || 'off'}"`;
   const baseAttrs = `id="${key}" name="${key}" ${autoAttr} ${upperCls} ${required ? 'required' : ''} ${placeholder ? `placeholder="${placeholder}"` : ''}`;
 
-  if (key === 'nik') {
+  if (key === 'nik' || key === 'noKk') {
+    const wrapId = key === 'nik' ? 'nikWrap' : 'noKkWrap';
     return `
       <label for="${key}">
         ${label}${reqStar(required)}
-        <div class="nik-wrap" id="nikWrap">
+        <div class="nik-wrap" id="${wrapId}">
           <input ${baseAttrs} type="text" pattern="[0-9]{16}" maxlength="16" inputmode="numeric">
           <span class="nik-valid-icon" aria-hidden="true">✓</span>
         </div>
@@ -330,12 +334,13 @@ function buildPage1Identity() {
     buildSelect('agama', 'Agama', ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Lainnya'], true),
     buildField('panggilan', 'Nama panggilan', 'text', [], true, 'NAMA PANGGILAN'),
     buildField('nik', 'NIK (16 digit)', 'text', [], true, '16 digit nomor KTP'),
+    buildField('noKk', 'Nomor Kartu Keluarga / No. KK (16 digit)', 'text', [], true, '16 digit nomor Kartu Keluarga'),
     buildField('tempatLahir', 'Tempat lahir', 'text', [], true, 'Kota tempat lahir'),
-    buildField('npwp', 'NPWP', 'text', [], true, "Nomor NPWP (isi '-' jika belum ada)"),
+    buildField('npwp', 'NPWP (opsional)', 'text', [], false, 'Nomor NPWP (kosongkan jika belum ada)'),
     buildField('tanggalLahir', 'Tanggal lahir', 'date', [], true),
     buildField('hp', 'No. HP / WhatsApp', 'tel', [], true, '08xxxxxxxxxx'),
     buildField('email', 'Email aktif', 'email', [], true, 'nama@email.com'),
-    buildField('telp', 'Telepon rumah', 'tel', [], true, "No. telp rumah (isi '-' jika tidak ada)"),
+    buildField('telp', 'Telepon rumah (opsional)', 'tel', [], false, 'Kosongkan jika tidak ada telepon rumah'),
     buildField('alamat', 'Alamat KTP', 'textarea', [], true, 'Jalan, nomor rumah, blok sesuai KTP'),
     buildField('rt', 'RT', 'text', [], true, 'Contoh: 001'),
     buildField('rw', 'RW', 'text', [], true, 'Contoh: 002'),
@@ -343,8 +348,8 @@ function buildPage1Identity() {
     buildField('kecamatan', 'Kecamatan', 'text', [], true, 'Nama kecamatan'),
     buildField('kota', 'Kota / Kabupaten', 'text', [], true, 'Nama kota/kabupaten'),
     buildField('kodePos', 'Kode pos', 'text', [], true, '5 digit kode pos'),
-    buildSelect('rumah', 'Status rumah', ['Milik sendiri', 'Orang tua', 'Sewa', 'Lainnya'], true),
-    buildField('kendaraan', 'Kendaraan yang digunakan', 'text', [], true, 'Contoh: Motor / Mobil / Umum')
+    buildSelect('rumah', 'Status rumah yang ditempati', ['Rumah Pribadi', 'Rumah Orang Tua', 'Kontrak', 'Sewa', 'Kost', 'Lain-lain'], true),
+    buildSelect('kendaraan', 'Kendaraan yang digunakan', ['Motor', 'Mobil', 'Kendaraan Umum'], true)
   );
 }
 
@@ -371,11 +376,23 @@ function buildPage2Family() {
     '<h3>Keluarga inti (Wajib jika Menikah)</h3>',
     buildAccordionGroup('inti', ['Pasangan', ...buildRowLabels(4, 'Anak')], FAMILY_ROW_FIELDS),
     '<h3>Orang tua &amp; saudara kandung</h3>',
-    buildAccordionGroup('asal', ['Ayah', 'Ibu', ...buildRowLabels(7, 'Anak')], FAMILY_ROW_FIELDS, [0, 1]),
+    buildAccordionGroup(
+      'asal',
+      ['Ayah', 'Ibu Kandung', ...buildRowLabels(7, 'Anak')],
+      FAMILY_ROW_FIELDS,
+      [],
+      new Set([
+        'asal_0_nama', 'asal_0_gender', 'asal_0_lahir', 'asal_0_pekerjaan',
+        'asal_1_nama', 'asal_1_gender', 'asal_1_lahir', 'asal_1_pekerjaan'
+      ])
+    ),
     '<h3>Penunjukan Ahli Waris</h3>',
     buildGrid(
       buildField('warisNama', 'Nama ahli waris', 'text', [], true, 'Nama lengkap ahli waris'),
       buildField('warisHubungan', 'Hubungan keluarga', 'text', [], true, 'Contoh: Ibu / Ayah / Suami / Istri'),
+      buildSelect('warisGender', 'Jenis kelamin ahli waris (L/P)', ['L', 'P'], true),
+      buildField('warisLahir', 'Tanggal lahir ahli waris', 'date', [], false),
+      buildField('warisPekerjaan', 'Pekerjaan ahli waris', 'text', [], false, 'Contoh: Ibu Rumah Tangga / Wiraswasta'),
       buildField('warisAlamat', 'Alamat ahli waris', 'textarea', [], true, 'Alamat lengkap ahli waris')
     )
   ].join('');
@@ -436,6 +453,7 @@ function buildPage3Education() {
         ['jurusan', 'Jurusan', 'text', [], 'Contoh: IPA / IPS / Akuntansi'],
         ['masuk', 'Tahun masuk', 'text', [], 'Contoh: 2018'],
         ['lulus', 'Tahun lulus', 'text', [], 'Contoh: 2021'],
+        ['status', 'Status kelulusan', 'select', ['Lulus', 'Tidak Lulus']],
         ['nilai', 'Nilai / IPK', 'text', [], 'Contoh: 85 / 3.50']
       ],
       [0]
@@ -572,12 +590,15 @@ function buildPage6BankAndSignature() {
     </div>
     ${buildGrid(
       buildField('rekening', 'No. rekening Bank Saqu', 'text', [], true, 'Nomor rekening Bank Saqu aktif'),
-      buildField('bankAlamat', 'Cabang / alamat bank', 'text', [], true, 'Contoh: Bank Saqu Digital / Kota'),
+      buildField('bankAlamat', 'Cabang / Alamat Bank Saqu', 'text', [], true, 'Contoh: KCP Bandar Lampung / Digital'),
       buildField('pemegang', 'Nama pemegang rekening', 'text', [], true, 'NAMA SESUAI REKENING'),
-      buildField('bpjsKes', 'No. kartu BPJS Kesehatan', 'text', [], true, "13 digit (isi '-' jika belum ada)"),
-      buildField('faskes', 'Faskes Tk. I', 'text', [], true, "Nama klinik/puskesmas (isi '-' jika belum ada)"),
-      buildField('gigi', 'Faskes dokter gigi', 'text', [], true, "Nama faskes gigi (isi '-' jika belum ada)"),
-      buildField('kpj', 'No. KPJ BPJS Ketenagakerjaan', 'text', [], true, "No. KPJ (isi '-' jika belum ada)")
+      buildField('bpjsKes', 'No. kartu BPJS Kesehatan (opsional)', 'text', [], false, '13 digit (kosongkan jika belum ada)'),
+      buildField('faskes', 'Nama Faskes Tingkat Pertama', 'text', [], true, 'Contoh: Klinik / Puskesmas terdekat'),
+      buildField('faskesKode', 'Kode Faskes Tk. I (opsional)', 'text', [], false, 'Kode faskes jika diketahui'),
+      buildField('gigi', 'Nama Faskes Dokter Gigi', 'text', [], true, "Nama faskes gigi (isi '-' jika tidak ada)"),
+      buildField('gigiKode', 'Kode Faskes Dokter Gigi (opsional)', 'text', [], false, 'Kode faskes gigi jika diketahui'),
+      buildRadioField('bpjsTkStatus', 'Pernah terdaftar BPJS Ketenagakerjaan?', ['Belum', 'Sudah'], true),
+      `<label for="kpj" id="kpjWrap" hidden>Nomor KPJ BPJS Ketenagakerjaan${reqStar(true)}<input id="kpj" name="kpj" autocomplete="off" type="text" placeholder="Masukkan Nomor KPJ Anda"></label>`
     )}
     <article>
       <div class="doc-section-head">

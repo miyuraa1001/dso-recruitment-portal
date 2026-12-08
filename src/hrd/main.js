@@ -395,6 +395,20 @@ function getCandidateDocStats(candidate) {
   };
 }
 
+function getCandidateZipReadiness(candidate) {
+  const docStats = getCandidateDocStats(candidate);
+  const missingFields = Array.isArray(candidate?.missingFields) ? candidate.missingFields : [];
+  const reasons = [];
+  if (docStats.missing > 0) reasons.push(`${docStats.missing} berkas wajib belum lengkap`);
+  if (missingFields.length > 0) reasons.push(`field wajib kosong: ${missingFields.slice(0, 4).join(', ')}${missingFields.length > 4 ? ` (+${missingFields.length - 4})` : ''}`);
+  return {
+    ready: docStats.missing === 0 && missingFields.length === 0,
+    missingDocs: docStats.missing,
+    missingFields,
+    reason: reasons.length ? `Belum siap unduh ZIP (${reasons.join('; ')}). Terbitkan link Revisi agar kandidat melengkapi.` : 'Unduh paket lengkap .ZIP kandidat'
+  };
+}
+
 function sortCandidateList(list) {
   if (!state.sortKey) return list;
   const factor = state.sortDir === 'ascending' ? 1 : -1;
@@ -574,7 +588,8 @@ function renderMobileCards() {
       const id = escapeHtml(candidate.id);
       const checked = state.selectedIds.has(candidate.id) ? 'checked' : '';
       const isExpanded = state.expandedIds.has(candidate.id);
-      const disabledAttr = state.isDownloading ? 'disabled' : '';
+      const readiness = getCandidateZipReadiness(candidate);
+      const zipDisabledAttr = state.isDownloading || !readiness.ready ? 'disabled' : '';
       const initials = escapeHtml(getInitials(candidate.nama));
       const formattedTime = escapeHtml(formatCandidateTimestamp(candidate));
       const stats = getCandidateDocStats(candidate);
@@ -648,7 +663,7 @@ function renderMobileCards() {
             <button type="button" class="btn btn-secondary cand-act-btn" data-action="open-docs" data-id="${id}">Berkas</button>
             <button type="button" class="btn btn-secondary cand-act-btn" data-action="open-hrd" data-id="${id}">HRD</button>
             <button type="button" class="btn btn-icon-amber cand-act-btn" data-action="create-revision" data-id="${id}">Revisi</button>
-            <button type="button" class="btn btn-primary cand-act-btn" data-action="download-zip" data-id="${id}" ${disabledAttr}>⬇ ZIP</button>
+            <button type="button" class="btn btn-primary cand-act-btn" data-action="download-zip" data-id="${id}" ${zipDisabledAttr} title="${escapeHtml(readiness.reason)}">⬇ ZIP</button>
           </div>
         </article>
       `;
@@ -683,7 +698,8 @@ function renderTable() {
       const id = escapeHtml(candidate.id);
       const isSelected = state.selectedIds.has(candidate.id);
       const checked = isSelected ? 'checked' : '';
-      const disabledAttr = state.isDownloading ? 'disabled' : '';
+      const readiness = getCandidateZipReadiness(candidate);
+      const zipDisabledAttr = state.isDownloading || !readiness.ready ? 'disabled' : '';
       const initials = escapeHtml(getInitials(candidate.nama));
       const formattedTime = escapeHtml(formatCandidateTimestamp(candidate));
 
@@ -718,7 +734,7 @@ function renderTable() {
               <button type="button" class="btn btn-secondary btn-xs" data-action="open-docs" data-id="${id}" title="Verifikasi kelengkapan berkas">Berkas</button>
               <button type="button" class="btn btn-secondary btn-xs" data-action="open-hrd" data-id="${id}" title="Lengkapi data internal HRD">HRD</button>
               <button type="button" class="btn btn-icon-amber btn-xs" data-action="create-revision" data-id="${id}" title="Terbitkan link revisi 24 jam">Revisi</button>
-              <button type="button" class="btn btn-primary btn-xs" data-action="download-zip" data-id="${id}" ${disabledAttr}>⬇ .ZIP</button>
+              <button type="button" class="btn btn-primary btn-xs" data-action="download-zip" data-id="${id}" ${zipDisabledAttr} title="${escapeHtml(readiness.reason)}">⬇ .ZIP</button>
             </div>
           </td>
         </tr>
@@ -753,11 +769,22 @@ function renderDrawerOverview(candidateId) {
   if (!candidate) return;
 
   const stats = getCandidateDocStats(candidate);
+  const readiness = getCandidateZipReadiness(candidate);
   const waPhone = formatWhatsAppPhone(candidate.hp);
   const hrd = candidate.hrd || {};
   const isOk = stats.missing === 0;
+  const missingFieldsBanner =
+    readiness.missingFields.length > 0
+      ? `
+      <div class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-3">
+        <div class="font-bold mb-1">Field Wajib Belum Lengkap (${readiness.missingFields.length})</div>
+        <div class="text-[11px] leading-relaxed">${escapeHtml(readiness.missingFields.join(', '))}</div>
+        <div class="text-[11px] text-amber-700 mt-1">Tombol Unduh .ZIP dinonaktifkan hingga seluruh data &amp; berkas wajib lengkap (gunakan tombol <strong>Revisi</strong>).</div>
+      </div>`
+      : '';
 
   $('drawerOverviewContent').innerHTML = `
+    ${missingFieldsBanner}
     <div class="drawer-info-card">
       <div class="flex items-center justify-between gap-2 mb-2">
         <span class="text-xs font-bold text-[#10254b]">Kelengkapan Berkas Wajib</span>
@@ -968,7 +995,9 @@ function openCandidateDrawer(candidateId, initialTab = 'overview') {
   $('drawerCandName').textContent = candidate.nama || '-';
   $('drawerStatusSlot').innerHTML = renderStatusBadge(candidate.status);
   $('drawerCandSub').textContent = `${candidate.posisi || '-'} · ${formatCandidateTimestamp(candidate)}`;
-  $('drawerBtnZip').disabled = state.isDownloading;
+  const readiness = getCandidateZipReadiness(candidate);
+  $('drawerBtnZip').disabled = state.isDownloading || !readiness.ready;
+  $('drawerBtnZip').title = readiness.reason;
 
   renderDrawerOverview(candidateId);
   renderDrawerDocs(candidateId);
@@ -1074,6 +1103,11 @@ async function handleDownloadSingle(candidateId) {
   if (state.isDownloading) return;
   const candidate = state.allCandidates.find((c) => c.id === candidateId);
   if (!candidate) return;
+  const readiness = getCandidateZipReadiness(candidate);
+  if (!readiness.ready) {
+    showToast(readiness.reason, 'error', 4500);
+    return;
+  }
 
   state.isDownloading = true;
   renderTable();
@@ -1108,8 +1142,17 @@ async function handleDownloadSingle(candidateId) {
 
 async function handleBulkDownload() {
   if (state.isDownloading || state.selectedIds.size === 0) return;
-  const queue = state.allCandidates.filter((c) => state.selectedIds.has(c.id));
-  if (!queue.length) return;
+  const selectedList = state.allCandidates.filter((c) => state.selectedIds.has(c.id));
+  if (!selectedList.length) return;
+  const queue = selectedList.filter((c) => getCandidateZipReadiness(c).ready);
+  const incomplete = selectedList.filter((c) => !getCandidateZipReadiness(c).ready);
+  if (!queue.length) {
+    showToast('Seluruh kandidat terpilih belum melengkapi field/berkas wajib untuk unduh ZIP.', 'error', 4500);
+    return;
+  }
+  if (incomplete.length) {
+    showToast(`${incomplete.length} kandidat belum lengkap dilewati dari antrean Bulk ZIP.`, 'info', 4000);
+  }
 
   state.isDownloading = true;
   state.queueCancelled = false;

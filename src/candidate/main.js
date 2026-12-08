@@ -58,6 +58,8 @@ const allowDraftCheckbox = $('allowDraft');
 const readyCheckbox = $('ready');
 const nikInput = $('nik');
 const nikWrap = $('nikWrap');
+const noKkInput = $('noKk');
+const noKkWrap = $('noKkWrap');
 const signaturePad = createSignaturePad($('signature'));
 
 function isSlotRequired(slot) {
@@ -238,6 +240,12 @@ function restoreForm(values) {
     normalized.posisiLainnya = normalized.posisiLainnya || normalized.posisi;
     normalized.posisi = 'Lainnya';
   }
+  if (!normalized.bpjsTkStatus && normalized.kpj) {
+    normalized.bpjsTkStatus = String(normalized.kpj).trim() && String(normalized.kpj).trim() !== '-' ? 'Sudah' : 'Belum';
+  }
+  if (normalized.rumah === 'Milik sendiri') normalized.rumah = 'Rumah Pribadi';
+  else if (normalized.rumah === 'Orang tua') normalized.rumah = 'Rumah Orang Tua';
+  else if (normalized.rumah === 'Lainnya') normalized.rumah = 'Lain-lain';
   ensureRepeatableRowsForValues(normalized);
   for (const [key, value] of Object.entries(normalized)) {
     const field = formEl.elements.namedItem(key);
@@ -286,10 +294,16 @@ function persistDraft() {
 }
 
 function syncNikCheck() {
-  if (!nikInput || !nikWrap) return;
-  const digits = nikInput.value.replace(/\D/g, '');
-  if (nikInput.value !== digits) nikInput.value = digits;
-  nikWrap.classList.toggle('is-valid', digits.length === 16);
+  if (nikInput && nikWrap) {
+    const digits = nikInput.value.replace(/\D/g, '');
+    if (nikInput.value !== digits) nikInput.value = digits;
+    nikWrap.classList.toggle('is-valid', digits.length === 16);
+  }
+  if (noKkInput && noKkWrap) {
+    const kkDigits = noKkInput.value.replace(/\D/g, '');
+    if (noKkInput.value !== kkDigits) noKkInput.value = kkDigits;
+    noKkWrap.classList.toggle('is-valid', kkDigits.length === 16);
+  }
 }
 
 /**
@@ -315,10 +329,20 @@ function syncConditionalRequired() {
   }
 
   const isMarried = nikahVal === 'Menikah';
-  ['nama', 'lahir', 'pekerjaan', 'alamat'].forEach((field) => {
+  ['nama', 'gender', 'lahir', 'pekerjaan', 'alamat'].forEach((field) => {
     const el = $(`inti_0_${field}`);
     if (el) el.required = isMarried;
   });
+
+  const bpjsTkChecked = formEl.querySelector('input[name="bpjsTkStatus"]:checked')?.value || '';
+  const hasBpjsTk = bpjsTkChecked === 'Sudah';
+  const kpjWrap = $('kpjWrap');
+  const kpjInput = $('kpj');
+  if (kpjWrap) kpjWrap.hidden = !hasBpjsTk;
+  if (kpjInput) {
+    kpjInput.required = hasBpjsTk;
+    if (!hasBpjsTk) kpjInput.value = '';
+  }
 
   const kursus0Nama = $('kursus_0_nama');
   if (kursus0Nama) {
@@ -460,6 +484,13 @@ function hasUniqueJobPriorities() {
 if (nikInput) {
   nikInput.addEventListener('input', syncNikCheck);
 }
+if (noKkInput) {
+  noKkInput.addEventListener('input', syncNikCheck);
+}
+
+formEl.querySelectorAll('input[name="bpjsTkStatus"]').forEach((radio) => {
+  radio.addEventListener('change', syncConditionalRequired);
+});
 
 const posisiSelect = $('posisi');
 if (posisiSelect) {
