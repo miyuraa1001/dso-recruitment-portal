@@ -12,7 +12,8 @@ import { escapeHtml, formatWhatsAppPhone } from '../shared/utils.js';
 import {
   enhanceAllCustomControls,
   syncAllCustomControls,
-  closeActiveCustomOverlay
+  closeActiveCustomOverlay,
+  formatDateIdDisplay
 } from '../shared/custom-controls.js';
 
 const $ = (id) => document.getElementById(id);
@@ -43,6 +44,7 @@ const state = {
   allCandidates: [],
   filteredCandidates: [],
   selectedIds: new Set(),
+  expandedIds: new Set(),
   activeStatus: 'ALL',
   queueCancelled: false,
   isDownloading: false
@@ -73,6 +75,8 @@ function logout() {
 async function loadCandidates() {
   $('tableBody').innerHTML =
     '<tr><td colspan="8" class="p-10 text-center text-slate-500">Memuat data kandidat dari Spreadsheet...</td></tr>';
+  $('mobileCardList').innerHTML =
+    '<div class="mobile-empty-card">Memuat data kandidat dari Spreadsheet...</div>';
 
   try {
     const res = await callHrdApi('listCandidates', {}, { onUnauthorized: logout });
@@ -81,12 +85,18 @@ async function loadCandidates() {
     for (const id of [...state.selectedIds]) {
       if (!validIds.has(id)) state.selectedIds.delete(id);
     }
+    for (const id of [...state.expandedIds]) {
+      if (!validIds.has(id)) state.expandedIds.delete(id);
+    }
     const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     $('lastSynced').textContent = `· Diperbarui ${nowTime}`;
+    $('lastSyncedMobile').textContent = `Sync ${nowTime}`;
     updateStatusCounts();
     applyFilters();
   } catch (err) {
-    $('tableBody').innerHTML = `<tr><td colspan="8" class="p-10 text-center text-red-600">${escapeHtml(err.message)}</td></tr>`;
+    const safeMsg = escapeHtml(err.message);
+    $('tableBody').innerHTML = `<tr><td colspan="8" class="p-10 text-center text-red-600">${safeMsg}</td></tr>`;
+    $('mobileCardList').innerHTML = `<div class="mobile-empty-card text-red-600">${safeMsg}</div>`;
   }
 }
 
@@ -122,7 +132,28 @@ function setActiveStatus(status) {
   $('statusTabs')
     .querySelectorAll('.tab-btn')
     .forEach((btn) => btn.classList.toggle('active', btn.dataset.status === status));
+  document.querySelectorAll('.kpi-card[data-kpi-status]').forEach((card) => {
+    card.classList.toggle('is-active', card.dataset.kpiStatus === status);
+  });
   applyFilters();
+}
+
+function updateMobileDateUI() {
+  const fromVal = $('dateFrom').value;
+  const toVal = $('dateTo').value;
+  const hasDate = Boolean(fromVal || toVal);
+
+  $('mobileDateDot').hidden = !hasDate;
+  $('btnOpenDateFilter').classList.toggle('has-filter', hasDate);
+  $('mobileDateActiveBar').hidden = !hasDate;
+
+  if (hasDate) {
+    const fromLabel = fromVal ? formatDateIdDisplay(fromVal) : 'Awal';
+    const toLabel = toVal ? formatDateIdDisplay(toVal) : 'Sekarang';
+    $('mobileDateActiveText').textContent = `Tanggal: ${fromLabel} – ${toLabel}`;
+  } else {
+    $('mobileDateActiveText').textContent = '';
+  }
 }
 
 function applyFilters() {
@@ -156,6 +187,7 @@ function applyFilters() {
     return true;
   });
 
+  updateMobileDateUI();
   renderTable();
 }
 
@@ -203,16 +235,34 @@ function renderStatusBadge(status) {
 function syncSelectionUI() {
   const visibleIds = state.filteredCandidates.map((c) => c.id);
   const checkedVisible = visibleIds.filter((id) => state.selectedIds.has(id)).length;
-  $('checkAll').checked = visibleIds.length > 0 && checkedVisible === visibleIds.length;
+  const allChecked = visibleIds.length > 0 && checkedVisible === visibleIds.length;
+  $('checkAll').checked = allChecked;
+  $('mobileCheckAll').checked = allChecked;
+  $('mobileResultCount').textContent = `${visibleIds.length} kandidat`;
   $('selectedCount').textContent = state.selectedIds.size;
   $('btnBulkZip').disabled = state.selectedIds.size === 0 || state.isDownloading;
 }
 
-function renderDocPills(candidate) {
+function getCandidateDocStats(candidate) {
   const files = candidate.files || {};
   const visibleDocs = MONITORED_DOCS.filter(
     (d) => d.required || (d.conditionalMarried && (isDocRequiredForCandidate(d, candidate) || Boolean(files[d.key]?.fileId)))
   );
+  let okCount = 0;
+  for (const d of visibleDocs) {
+    if (files[d.key] && files[d.key].fileId) okCount += 1;
+  }
+  return {
+    visibleDocs,
+    okCount,
+    total: visibleDocs.length,
+    missing: Math.max(0, visibleDocs.length - okCount)
+  };
+}
+
+function renderDocPills(candidate) {
+  const files = candidate.files || {};
+  const { visibleDocs } = getCandidateDocStats(candidate);
   const pills = visibleDocs
     .map((d) => {
       const hasFile = Boolean(files[d.key] && files[d.key].fileId);
@@ -221,6 +271,105 @@ function renderDocPills(candidate) {
     .join('');
 
   return `<div class="doc-pill-group" data-action="open-docs" data-id="${escapeHtml(candidate.id)}" title="Klik untuk melihat detail & buka berkas">${pills}</div>`;
+}
+
+function renderMobileCards() {
+  const container = $('mobileCardList');
+
+  if (!state.filteredCandidates.length) {
+    container.innerHTML = `
+      <div class="mobile-empty-card">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="text-slate-300 mx-auto mb-1.5" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <div class="text-xs font-bold text-slate-600">Belum ada kandidat yang cocok</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Ubah filter pencarian/status atau ketuk <strong>Refresh</strong>.</div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = state.filteredCandidates
+    .map((candidate) => {
+      const id = escapeHtml(candidate.id);
+      const checked = state.selectedIds.has(candidate.id) ? 'checked' : '';
+      const isExpanded = state.expandedIds.has(candidate.id);
+      const disabledAttr = state.isDownloading ? 'disabled' : '';
+      const initials = escapeHtml(getInitials(candidate.nama));
+      const formattedTime = escapeHtml(formatCandidateTimestamp(candidate));
+      const stats = getCandidateDocStats(candidate);
+      const docSummaryPill =
+        stats.missing === 0
+          ? `<span class="doc-pill ok">✓ ${stats.okCount}/${stats.total} Berkas Lengkap</span>`
+          : `<span class="doc-pill miss">✕ ${stats.okCount}/${stats.total} · Kurang ${stats.missing}</span>`;
+
+      const hrd = candidate.hrd || {};
+      const hrdSummary = [hrd.npk ? `NPK ${hrd.npk}` : '', hrd.noTes ? `Tes ${hrd.noTes}` : '']
+        .filter(Boolean)
+        .join(' · ');
+
+      return `
+        <article class="cand-card${checked ? ' is-selected' : ''}">
+          <div class="cand-card-top">
+            <div class="cand-identity">
+              <label class="cand-check-wrap" aria-label="Pilih ${escapeHtml(candidate.nama || 'kandidat')}">
+                <input type="checkbox" class="row-check cand-check" data-id="${id}" ${checked}>
+              </label>
+              <div class="avatar-circle cand-avatar">${initials}</div>
+              <div class="min-w-0 flex-1">
+                <div class="cand-name">${escapeHtml(candidate.nama || '-')}</div>
+                <div class="cand-sub-meta">
+                  <span class="pos-chip">${escapeHtml(candidate.posisi || '-')}</span>
+                  <span class="cand-time">${formattedTime}</span>
+                </div>
+              </div>
+            </div>
+            <div class="cand-status-wrap">${renderStatusBadge(candidate.status)}</div>
+          </div>
+
+          <details class="cand-expand" data-id="${id}" ${isExpanded ? 'open' : ''}>
+            <summary class="cand-summary">
+              <span class="cand-summary-doc">${docSummaryPill}</span>
+              <span class="cand-summary-toggle">
+                <span class="cand-toggle-text">Detail</span>
+                <svg class="cand-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </summary>
+            <div class="cand-detail-body">
+              <div class="cand-meta-grid">
+                <div class="cand-meta-item">
+                  <span class="cand-meta-label">NIK</span>
+                  <span class="cand-meta-val font-mono">${escapeHtml(candidate.nik || '-')}</span>
+                </div>
+                <div class="cand-meta-item">
+                  <span class="cand-meta-label">No. HP / WA</span>
+                  <span class="cand-meta-val">${escapeHtml(candidate.hp || '-')}</span>
+                </div>
+                <div class="cand-meta-item">
+                  <span class="cand-meta-label">Bank Saqu</span>
+                  <span class="cand-meta-val font-mono">${escapeHtml(candidate.rekening || '-')}</span>
+                </div>
+                ${
+                  hrdSummary
+                    ? `<div class="cand-meta-item"><span class="cand-meta-label">Data HRD</span><span class="cand-meta-val">${escapeHtml(hrdSummary)}</span></div>`
+                    : ''
+                }
+              </div>
+              <div class="cand-docs-block">
+                <div class="cand-meta-label mb-1">Kelengkapan Dokumen (ketuk untuk membuka)</div>
+                ${renderDocPills(candidate)}
+              </div>
+            </div>
+          </details>
+
+          <div class="cand-actions">
+            <button type="button" class="btn btn-secondary cand-act-btn" data-action="open-docs" data-id="${id}">Berkas</button>
+            <button type="button" class="btn btn-secondary cand-act-btn" data-action="open-hrd" data-id="${id}">HRD</button>
+            <button type="button" class="btn btn-icon-amber cand-act-btn" data-action="create-revision" data-id="${id}">Revisi</button>
+            <button type="button" class="btn btn-primary cand-act-btn" data-action="download-zip" data-id="${id}" ${disabledAttr}>⬇ ZIP</button>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
 }
 
 function renderTable() {
@@ -238,6 +387,7 @@ function renderTable() {
         </td>
       </tr>
     `;
+    renderMobileCards();
     syncSelectionUI();
     return;
   }
@@ -291,6 +441,7 @@ function renderTable() {
     })
     .join('');
 
+  renderMobileCards();
   syncSelectionUI();
 }
 
@@ -379,11 +530,23 @@ function closeDocsModal() {
   $('docsModal').hidden = true;
 }
 
+function closeDateFilterModal() {
+  $('dateFilterModal').hidden = true;
+}
+
+function openDateFilterModal() {
+  $('mDateFrom').value = $('dateFrom').value;
+  $('mDateTo').value = $('dateTo').value;
+  syncAllCustomControls($('dateFilterModal'));
+  $('dateFilterModal').hidden = false;
+}
+
 function closeAllModals() {
   closeActiveCustomOverlay();
   $('docsModal').hidden = true;
   $('hrdModal').hidden = true;
   $('revModal').hidden = true;
+  $('dateFilterModal').hidden = true;
   $('waBroadcastModal').hidden = true;
   $('iosInstallModal').hidden = true;
 }
@@ -567,29 +730,66 @@ function bindEvents() {
     $('searchInput').value = '';
     $('dateFrom').value = '';
     $('dateTo').value = '';
+    $('mDateFrom').value = '';
+    $('mDateTo').value = '';
     syncAllCustomControls(document);
     setActiveStatus('ALL');
   });
 
-  // Checkbox Select All
-  $('checkAll').addEventListener('change', (event) => {
+  // Mobile Date Filter Pop-up
+  $('btnOpenDateFilter').addEventListener('click', openDateFilterModal);
+  document.querySelectorAll('[data-close-date-filter]').forEach((el) => el.addEventListener('click', closeDateFilterModal));
+
+  $('btnMobileDateApply').addEventListener('click', () => {
+    $('dateFrom').value = $('mDateFrom').value;
+    $('dateTo').value = $('mDateTo').value;
+    syncAllCustomControls(document);
+    closeDateFilterModal();
+    applyFilters();
+  });
+
+  $('btnMobileDateReset').addEventListener('click', () => {
+    $('dateFrom').value = '';
+    $('dateTo').value = '';
+    $('mDateFrom').value = '';
+    $('mDateTo').value = '';
+    syncAllCustomControls(document);
+    closeDateFilterModal();
+    applyFilters();
+  });
+
+  $('btnClearMobileDate').addEventListener('click', () => {
+    $('dateFrom').value = '';
+    $('dateTo').value = '';
+    $('mDateFrom').value = '';
+    $('mDateTo').value = '';
+    syncAllCustomControls(document);
+    applyFilters();
+  });
+
+  // Checkbox Select All (Desktop & Mobile)
+  const handleSelectAllChange = (checked) => {
     for (const candidate of state.filteredCandidates) {
-      if (event.target.checked) state.selectedIds.add(candidate.id);
+      if (checked) state.selectedIds.add(candidate.id);
       else state.selectedIds.delete(candidate.id);
     }
     renderTable();
-  });
+  };
+  $('checkAll').addEventListener('change', (event) => handleSelectAllChange(event.target.checked));
+  $('mobileCheckAll').addEventListener('change', (event) => handleSelectAllChange(event.target.checked));
 
-  // Delegated events untuk checkbox & tombol aksi pada tabel kandidat
-  $('tableBody').addEventListener('change', (event) => {
+  // Delegated events untuk checkbox & tombol aksi pada tabel desktop & kartu mobile
+  const handleRowCheckChange = (event) => {
     const checkbox = event.target.closest('.row-check');
     if (!checkbox) return;
     if (checkbox.checked) state.selectedIds.add(checkbox.dataset.id);
     else state.selectedIds.delete(checkbox.dataset.id);
+    const card = checkbox.closest('.cand-card');
+    if (card) card.classList.toggle('is-selected', checkbox.checked);
     syncSelectionUI();
-  });
+  };
 
-  $('tableBody').addEventListener('click', (event) => {
+  const handleRowActionClick = (event) => {
     const trigger = event.target.closest('[data-action]');
     if (!trigger) return;
     const { action, id } = trigger.dataset;
@@ -597,7 +797,24 @@ function bindEvents() {
     else if (action === 'open-hrd') openHrdModal(id);
     else if (action === 'create-revision') handleCreateRevision(id);
     else if (action === 'download-zip') handleDownloadSingle(id);
-  });
+  };
+
+  $('tableBody').addEventListener('change', handleRowCheckChange);
+  $('tableBody').addEventListener('click', handleRowActionClick);
+  $('mobileCardList').addEventListener('change', handleRowCheckChange);
+  $('mobileCardList').addEventListener('click', handleRowActionClick);
+  $('mobileCardList').addEventListener(
+    'toggle',
+    (event) => {
+      const details = event.target;
+      if (!details || !details.matches || !details.matches('details.cand-expand')) return;
+      const id = details.dataset.id;
+      if (!id) return;
+      if (details.open) state.expandedIds.add(id);
+      else state.expandedIds.delete(id);
+    },
+    true
+  );
 
   // Sidebar status tabs & KPI cards quick-filter
   $('statusTabs').querySelectorAll('.tab-btn').forEach((btn) => {
@@ -617,7 +834,7 @@ function bindEvents() {
   document.querySelectorAll('[data-close-hrd]').forEach((el) => el.addEventListener('click', closeHrdModal));
   document.querySelectorAll('[data-close-rev]').forEach((el) => el.addEventListener('click', closeRevModal));
 
-  ['docsModal', 'hrdModal', 'revModal', 'iosInstallModal'].forEach((id) => {
+  ['docsModal', 'hrdModal', 'revModal', 'dateFilterModal', 'iosInstallModal'].forEach((id) => {
     $(id).addEventListener('click', (event) => {
       if (event.target === $(id)) $(id).hidden = true;
     });
