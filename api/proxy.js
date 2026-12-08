@@ -139,34 +139,83 @@ module.exports = async (req, res) => {
     return res.status(500).json({ ok: false, error: 'GAS_WEBAPP_URL atau API_SECRET_KEY belum diatur di Vercel.' });
   }
 
-  // 4. Teruskan Permintaan ke Google Apps Script dengan Injeksi API_SECRET_KEY
-  try {
-    const forwardPayload = { ...body, secret: apiSecret };
-    delete forwardPayload.pin;
+  // 4. Teruskan Permintaan ke Google Apps Script dengan Injeksi API_SECRET_KEY + Auto-Retry Transient
+  const forwardPayload = { ...body, secret: apiSecret };
+  delete forwardPayload.pin;
+  const serializedBody = JSON.stringify(forwardPayload);
 
-    const gasRes = await fetch(gasUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(forwardPayload),
-      redirect: 'follow'
-    });
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const retryDelays = [800, 1600];
 
-    const rawText = await gasRes.text();
-    let json;
+  let lastStatus = 0;
+  let lastRawText = '';
+
+  for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
     try {
-      json = JSON.parse(rawText);
-    } catch {
+      const gasRes = await fetch(gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: serializedBody,
+        redirect: 'follow'
+      });
+
+      lastStatus = gasRes.status;
+      lastRawText = await gasRes.text();
+
+      try {
+        const json = JSON.parse(lastRawText);
+        return res.status(200).json(json);
+      } catch {
+        const lower = lastRawText.toLowerCase();
+        const isAuthWall =
+          lower.includes('accounts.google.com') ||
+          lower.includes('servicelogin') ||
+          lower.includes('sign in');
+        const isNotFound = lastStatus === 404 || lower.includes('unable to open the file');
+        const isTransient =
+          !isAuthWall &&
+          !isNotFound &&
+          (lastStatus === 429 || lastStatus >= 500 || lower.includes('try again later'));
+
+        if (isTransient && attempt < retryDelays.length) {
+          await sleep(retryDelays[attempt]);
+          continue;
+        }
+
+        if (isAuthWall) {
+          return res.status(502).json({
+            ok: false,
+            error:
+              'Akses Web App Google Apps Script ditolak (memerlukan login Google). Pastikan Deploy Web App diatur Execute as: Me dan Who has access: Anyone, lalu klik Authorize access.'
+          });
+        }
+        if (isNotFound) {
+          return res.status(502).json({
+            ok: false,
+            error:
+              'URL GAS_WEBAPP_URL di Vercel tidak ditemukan (HTTP 404). Pastikan memakai URL Web App (/exec) dari deployment aktif terbaru.'
+          });
+        }
+        if (lastStatus === 429 || lastStatus >= 500) {
+          return res.status(502).json({
+            ok: false,
+            error: `Server Google Apps Script sedang sibuk sementara (HTTP ${lastStatus}). Silakan klik Simpan & Kirim sekali lagi.`
+          });
+        }
+        return res.status(502).json({
+          ok: false,
+          error: `Respon Google Apps Script bukan JSON valid (HTTP ${lastStatus}). Pastikan Web App sudah di-deploy ulang (Manage deployments → New version) dengan akses Anyone.`
+        });
+      }
+    } catch (err) {
+      if (attempt < retryDelays.length) {
+        await sleep(retryDelays[attempt]);
+        continue;
+      }
       return res.status(502).json({
         ok: false,
-        error: 'Respon Google Apps Script bukan JSON valid. Pastikan Web App sudah di-deploy ulang dengan akses Anyone.'
+        error: 'Gagal menghubungi backend Google Apps Script: ' + err.message
       });
     }
-
-    return res.status(200).json(json);
-  } catch (err) {
-    return res.status(502).json({
-      ok: false,
-      error: 'Gagal menghubungi backend Google Apps Script: ' + err.message
-    });
   }
 };

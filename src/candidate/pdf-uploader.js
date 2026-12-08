@@ -10,6 +10,29 @@ import { uint8ArrayToBase64 } from '../shared/utils.js';
 export const MAX_DOC_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB per berkas
 const CHUNK_SIZE_BYTES = 524288; // 512 KB
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function callProxyWithRetry(action, payload, options, maxRetries = 2) {
+  let lastErr;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await callProxy(action, payload, options);
+    } catch (err) {
+      lastErr = err;
+      const msg = String(err?.message || '').toLowerCase();
+      // Jangan retry jika error jelas karena akses/otorisasi/validasi permanen
+      const isPermanent =
+        msg.includes('ditolak') ||
+        msg.includes('404') ||
+        msg.includes('tidak valid') ||
+        msg.includes('melebihi');
+      if (isPermanent || attempt >= maxRetries) throw err;
+      await sleep(1000 * (attempt + 1));
+    }
+  }
+  throw lastErr;
+}
+
 /**
  * Validasi ekstensi, ukuran <= 5 MB, dan magic bytes file (PDF / JPG / PNG).
  * @param {File} file
@@ -61,7 +84,7 @@ export async function uploadSingleDocument(file, docKey, mimeType, revisionToken
 
   if (typeof onProgress === 'function') onProgress(5);
 
-  const init = await callProxy(
+  const init = await callProxyWithRetry(
     'beginUpload',
     {
       revisionToken: revisionToken || null,
@@ -75,7 +98,7 @@ export async function uploadSingleDocument(file, docKey, mimeType, revisionToken
 
   for (let offset = 0; offset < file.size; offset += CHUNK_SIZE_BYTES) {
     const slice = new Uint8Array(await file.slice(offset, offset + CHUNK_SIZE_BYTES).arrayBuffer());
-    await callProxy(
+    await callProxyWithRetry(
       'uploadChunk',
       {
         uploadId: init.uploadId,
@@ -87,6 +110,9 @@ export async function uploadSingleDocument(file, docKey, mimeType, revisionToken
     if (typeof onProgress === 'function') {
       const pct = Math.min(100, Math.round(((offset + slice.length) / file.size) * 95) + 5);
       onProgress(pct);
+    }
+    if (offset + CHUNK_SIZE_BYTES < file.size) {
+      await sleep(120);
     }
   }
 
