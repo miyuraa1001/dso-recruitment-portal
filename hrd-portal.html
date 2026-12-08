@@ -31,10 +31,6 @@
   <!-- Corporate Sticky Header -->
   <header>
     <div class="topbar">
-      <button id="btnToggleSidebar" type="button" class="sidebar-toggle-btn" aria-label="Buka atau tutup sidebar" aria-expanded="true" title="Ciutkan / lebarkan sidebar" hidden>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
-      </button>
-
       <div class="hrd-brands">
         <div class="hrd-brand-item">
           <svg width="42" height="16" viewBox="0 0 98 29" fill="none" aria-hidden="true">
@@ -116,66 +112,9 @@
 
   <!-- ==================== VIEW 2: DASHBOARD ADMIN HRD ==================== -->
   <div id="dashboardView" class="hrd-shell" hidden>
-    <!-- Collapsible Left Sidebar (232px expanded / 64px collapsed) -->
-    <aside class="hrd-sidebar" aria-label="Navigasi status kandidat">
-      <div class="side-profile">
-        <img src="/assets/icons/hrd-icon-192.png" alt="E-PKB DSO">
-        <div class="side-profile-text min-w-0">
-          <div class="text-xs font-extrabold text-[#10254b] truncate">E-PKB DSO</div>
-          <div class="text-[11px] text-slate-500 truncate">Recruitment Control</div>
-        </div>
-      </div>
-
-      <div class="side-group">
-        <div class="side-section-label">Filter Status</div>
-        <div class="side-nav" id="statusTabs">
-          <button type="button" class="tab-btn active" data-status="ALL" title="Semua Kandidat">
-            <span class="tab-label"><i class="dot dot-all"></i><span class="tab-text">Semua Kandidat</span></span>
-            <span class="tab-count" id="cnt-ALL">0</span>
-          </button>
-          <button type="button" class="tab-btn" data-status="Baru Masuk" title="Baru Masuk">
-            <span class="tab-label"><i class="dot dot-baru"></i><span class="tab-text">Baru Masuk</span></span>
-            <span class="tab-count" id="cnt-Baru Masuk">0</span>
-          </button>
-          <button type="button" class="tab-btn" data-status="Perlu Revisi" title="Perlu Revisi">
-            <span class="tab-label"><i class="dot dot-revisi"></i><span class="tab-text">Perlu Revisi</span></span>
-            <span class="tab-count" id="cnt-Perlu Revisi">0</span>
-          </button>
-          <button type="button" class="tab-btn" data-status="Siap Cetak" title="Siap Cetak">
-            <span class="tab-label"><i class="dot dot-siap"></i><span class="tab-text">Siap Cetak</span></span>
-            <span class="tab-count" id="cnt-Siap Cetak">0</span>
-          </button>
-          <button type="button" class="tab-btn" data-status="Sudah Diunduh" title="Sudah Diunduh">
-            <span class="tab-label"><i class="dot dot-unduh"></i><span class="tab-text">Sudah Diunduh</span></span>
-            <span class="tab-count" id="cnt-Sudah Diunduh">0</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Quick Share & WhatsApp Broadcast -->
-      <div class="side-share-card">
-        <div class="side-share-head">
-          <div class="text-xs font-bold text-[#10254b]">Bagikan Form Kandidat</div>
-          <p class="text-[11px] text-slate-500 leading-snug mt-0.5 mb-2.5">
-            Kirim tautan E-PKB via WhatsApp atau salin link publik.
-          </p>
-        </div>
-        <div class="side-share-actions">
-          <button type="button" data-open-wa-broadcast class="btn btn-wa btn-sm w-full" title="Kirim tautan via WhatsApp">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-            <span class="side-btn-text">Kirim via WhatsApp</span>
-          </button>
-          <button id="btnCopyCandidateLink" data-copy-candidate-link type="button" class="btn btn-secondary btn-sm w-full" title="Salin Link Formulir">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span id="copyCandidateText" data-copy-candidate-label class="side-btn-text">Salin Link Formulir</span>
-          </button>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Main Workspace -->
+    <!-- Main Full-Width Enterprise Workspace -->
     <main class="hrd-main">
-      <!-- Compact Workspace Title Row -->
+      <!-- Compact Workspace Title & Quick Share Row -->
       <div class="page-head-row">
         <div class="min-w-0">
           <div class="page-title-line">
@@ -187,15 +126,15 @@
             Verifikasi 9 berkas wajib kandidat, lengkapi data kepegawaian HRD, terbitkan revisi 24 jam, dan unduh paket ZIP siap cetak.
           </p>
         </div>
-        <!-- Mobile Quick Share & Utility Actions -->
+        <!-- Share & Quick Utility Actions (Desktop: Kirim WA + Salin Link; Mobile: 2x2 grid) -->
         <div class="page-head-actions">
-          <button type="button" data-open-wa-broadcast class="btn btn-wa mobile-only-btn">
+          <button type="button" data-open-wa-broadcast class="btn btn-wa">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-            Kirim WA
+            <span class="label-desktop">Kirim via WhatsApp</span><span class="label-mobile">Kirim WA</span>
           </button>
-          <button type="button" data-copy-candidate-link class="btn btn-secondary mobile-only-btn">
+          <button id="btnCopyCandidateLink" type="button" data-copy-candidate-link class="btn btn-secondary">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span data-copy-candidate-label>Link Form</span>
+            <span id="copyCandidateText" data-copy-candidate-label>Salin Link Form</span>
           </button>
           <button id="btnRefreshMobile" type="button" class="btn btn-secondary mobile-only-btn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
@@ -208,9 +147,9 @@
         </div>
       </div>
 
-      <!-- Compact 4-Column (Desktop) / 2x2 (Mobile) KPI Statistic Cards -->
-      <div class="kpi-grid">
-        <button type="button" class="kpi-card kpi-total is-active" data-kpi-status="ALL">
+      <!-- Compact 4-Column (Desktop) / 2x2 (Mobile) KPI Statistic Cards (Unified Status Filter) -->
+      <div class="kpi-grid" role="group" aria-label="Filter status kandidat">
+        <button type="button" class="kpi-card kpi-total is-active" data-kpi-status="ALL" aria-pressed="true">
           <div class="kpi-body">
             <div class="kpi-label">Total Pelamar</div>
             <div class="kpi-value" id="kpiTotal">0</div>

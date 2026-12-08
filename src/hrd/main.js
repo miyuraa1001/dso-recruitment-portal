@@ -19,7 +19,6 @@ import {
 
 const $ = (id) => document.getElementById(id);
 
-const SIDEBAR_STORAGE_KEY = 'epkb_hrd_sidebar_collapsed';
 const COLVIS_STORAGE_KEY = 'epkb_hrd_hidden_cols';
 const MASK_STORAGE_KEY = 'epkb_hrd_mask_sensitive';
 
@@ -153,7 +152,6 @@ function showAuthView(loggedIn) {
   $('loginView').hidden = loggedIn;
   $('dashboardView').hidden = !loggedIn;
   $('btnLogout').hidden = !loggedIn;
-  $('btnToggleSidebar').hidden = !loggedIn;
 }
 
 function logout() {
@@ -164,23 +162,6 @@ function logout() {
   state.selectedIds.clear();
   state.expandedIds.clear();
   showAuthView(false);
-}
-
-function applySidebarPreference() {
-  const collapsed = localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
-  $('dashboardView').classList.toggle('sidebar-collapsed', collapsed);
-  $('btnToggleSidebar').setAttribute('aria-expanded', String(!collapsed));
-}
-
-function toggleSidebar() {
-  const next = !$('dashboardView').classList.contains('sidebar-collapsed');
-  $('dashboardView').classList.toggle('sidebar-collapsed', next);
-  $('btnToggleSidebar').setAttribute('aria-expanded', String(!next));
-  try {
-    localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
-  } catch {
-    // Abaikan jika storage diblokir
-  }
 }
 
 function syncMaskUI() {
@@ -357,11 +338,6 @@ function updateStatusCounts() {
     }
   }
 
-  for (const [status, count] of Object.entries(counts)) {
-    const el = $(`cnt-${status}`);
-    if (el) el.textContent = count;
-  }
-
   $('kpiTotal').textContent = counts.ALL;
   $('kpiBaru').textContent = counts['Baru Masuk'];
   $('kpiRevisi').textContent = counts['Perlu Revisi'];
@@ -371,11 +347,10 @@ function updateStatusCounts() {
 function setActiveStatus(status) {
   state.activeStatus = status;
   state.page = 1;
-  $('statusTabs')
-    .querySelectorAll('.tab-btn')
-    .forEach((btn) => btn.classList.toggle('active', btn.dataset.status === status));
   document.querySelectorAll('.kpi-card[data-kpi-status]').forEach((card) => {
-    card.classList.toggle('is-active', card.dataset.kpiStatus === status);
+    const active = card.dataset.kpiStatus === status;
+    card.classList.toggle('is-active', active);
+    card.setAttribute('aria-pressed', String(active));
   });
   applyFilters();
 }
@@ -1208,7 +1183,6 @@ function bindEvents() {
     }
   });
 
-  $('btnToggleSidebar').addEventListener('click', toggleSidebar);
   $('btnLogout').addEventListener('click', logout);
   $('btnRefresh').addEventListener('click', () => loadCandidates(true));
   $('btnRefreshMobile').addEventListener('click', () => loadCandidates(true));
@@ -1430,11 +1404,7 @@ function bindEvents() {
     if (event.target === $('candidateDrawer')) closeCandidateDrawer();
   });
 
-  // Sidebar Status Tabs & KPI Cards Quick-Filter
-  $('statusTabs').querySelectorAll('.tab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => setActiveStatus(btn.dataset.status));
-  });
-
+  // KPI Cards Status Filter
   document.querySelectorAll('.kpi-card[data-kpi-status]').forEach((card) => {
     card.addEventListener('click', () => setActiveStatus(card.dataset.kpiStatus));
   });
@@ -1528,7 +1498,6 @@ async function bootstrap() {
   });
   initWaSender();
   enhanceAllCustomControls(document);
-  applySidebarPreference();
   loadColumnVisibility();
   syncMaskUI();
   bindEvents();

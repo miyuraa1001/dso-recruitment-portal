@@ -47,32 +47,6 @@ header {
   gap: 14px;
 }
 
-.sidebar-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: #ffffff;
-  color: #334155;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.sidebar-toggle-btn:hover {
-  background: var(--blue-soft);
-  border-color: #bfdbfe;
-  color: var(--blue);
-}
-
-.sidebar-toggle-btn:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
-}
-
 .hrd-brands {
   display: flex;
   align-items: center;
@@ -367,205 +341,14 @@ header {
 }
 
 /* =========================================================================
-   4. ENTERPRISE SHELL & COLLAPSIBLE SIDEBAR (232px / 64px)
+   4. ENTERPRISE FULL-WIDTH WORKSPACE SHELL
    ========================================================================= */
 
 .hrd-shell {
   width: 100%;
   flex: 1;
-  display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
+  display: block;
   background: #f5f8fd;
-  transition: grid-template-columns 0.2s ease;
-}
-
-.hrd-shell.sidebar-collapsed {
-  grid-template-columns: 64px minmax(0, 1fr);
-}
-
-.hrd-sidebar {
-  background: #ffffff;
-  border-right: 1px solid var(--line);
-  padding: 16px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.side-profile {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px;
-  background: #f8fafd;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-
-.side-profile img {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  flex-shrink: 0;
-}
-
-.side-section-label {
-  font-size: 10.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #64748b;
-  padding: 0 8px;
-  margin-bottom: 6px;
-  white-space: nowrap;
-}
-
-.side-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.tab-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #334155;
-  background: transparent;
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-  text-align: left;
-}
-
-.tab-btn:hover {
-  background: #f1f6fd;
-  color: var(--navy);
-}
-
-.tab-btn:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 1px;
-}
-
-.tab-btn.active {
-  background: var(--blue);
-  color: #ffffff;
-  box-shadow: 0 2px 6px rgba(7, 84, 199, 0.2);
-}
-
-.tab-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.tab-text {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.dot-all { background: #64748b; }
-.dot-baru { background: #2563eb; }
-.dot-revisi { background: #d97706; }
-.dot-siap { background: #059669; }
-.dot-unduh { background: #475569; }
-
-.tab-btn.active .dot {
-  background: #ffffff;
-}
-
-.tab-count {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(16, 37, 75, 0.07);
-  color: #334155;
-  flex-shrink: 0;
-}
-
-.tab-btn.active .tab-count {
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-}
-
-.side-share-card {
-  margin-top: auto;
-  padding: 12px;
-  border-radius: 10px;
-  background: #f3f7fd;
-  border: 1px solid #d7e4f8;
-}
-
-.side-share-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* Collapsed Sidebar Visual Mode (Desktop) */
-.hrd-shell.sidebar-collapsed .hrd-sidebar {
-  padding: 12px 8px;
-  align-items: center;
-}
-
-.hrd-shell.sidebar-collapsed .side-profile {
-  padding: 6px;
-  justify-content: center;
-}
-
-.hrd-shell.sidebar-collapsed .side-profile-text,
-.hrd-shell.sidebar-collapsed .side-section-label,
-.hrd-shell.sidebar-collapsed .tab-text,
-.hrd-shell.sidebar-collapsed .side-share-head,
-.hrd-shell.sidebar-collapsed .side-btn-text {
-  display: none;
-}
-
-.hrd-shell.sidebar-collapsed .side-group,
-.hrd-shell.sidebar-collapsed .side-nav {
-  width: 100%;
-}
-
-.hrd-shell.sidebar-collapsed .tab-btn {
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  padding: 8px 4px;
-}
-
-.hrd-shell.sidebar-collapsed .tab-count {
-  font-size: 10px;
-  padding: 1px 5px;
-}
-
-.hrd-shell.sidebar-collapsed .side-share-card {
-  padding: 6px;
-  width: 100%;
-}
-
-.hrd-shell.sidebar-collapsed .side-share-actions .btn {
-  padding: 8px;
-  justify-content: center;
 }
 
 /* =========================================================================
@@ -573,6 +356,9 @@ header {
    ========================================================================= */
 
 .hrd-main {
+  max-width: 1640px;
+  width: 100%;
+  margin: 0 auto;
   padding: 16px 20px 24px;
   min-width: 0;
   display: flex;
@@ -625,6 +411,13 @@ header {
 }
 
 .page-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.label-mobile {
   display: none;
 }
 
@@ -1663,67 +1456,6 @@ th[aria-sort="descending"] .sort-icon::before {
 }
 
 @media (max-width: 1024px) {
-  .sidebar-toggle-btn {
-    display: none !important;
-  }
-
-  .hrd-shell,
-  .hrd-shell.sidebar-collapsed {
-    grid-template-columns: 1fr;
-  }
-
-  .hrd-sidebar {
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-    padding: 10px 16px;
-    gap: 8px;
-    background: #f3f7fd;
-  }
-
-  .side-profile,
-  .side-share-card,
-  .side-section-label {
-    display: none;
-  }
-
-  .side-nav {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    gap: 6px;
-  }
-
-  .side-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .tab-btn {
-    flex: 0 0 auto;
-    width: auto;
-    padding: 6px 11px;
-    border-radius: 999px;
-    background: #ffffff;
-    border: 1px solid #dce6f2;
-    white-space: nowrap;
-  }
-
-  .page-head-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .btn.mobile-only-btn {
-    display: inline-flex;
-  }
-
-  #btnRefreshMobile,
-  #btnBulkZipMobile {
-    display: none;
-  }
-
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1815,27 +1547,18 @@ th[aria-sort="descending"] .sort-icon::before {
     gap: 4px;
   }
 
-  /* 2. Horizontal Scrollable Status Pills */
-  .hrd-sidebar {
-    padding: 8px 0;
-  }
-
-  .side-nav {
-    padding: 0 12px;
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: 12px;
-  }
-
-  .tab-btn {
-    min-height: 34px;
-    font-size: 12px;
-    scroll-snap-align: start;
-  }
-
-  /* 3. Compact Workspace & 2x2 Utility Actions */
+  /* 2. Compact Workspace & 2x2 Utility Actions */
   .hrd-main {
     padding: 12px 12px max(22px, env(safe-area-inset-bottom));
     gap: 10px;
+  }
+
+  .label-desktop {
+    display: none;
+  }
+
+  .label-mobile {
+    display: inline;
   }
 
   .page-head-row {
