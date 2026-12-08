@@ -1466,85 +1466,69 @@ th[aria-sort="descending"] .sort-icon::before {
    ========================================================================= */
 
 @media (max-width: 768px) {
-  /* 1. Compact 2-Row Sticky Corporate Header */
+  /* 1. Single-Row Sleek Corporate Sticky Header (zero wrapping, zero clipping) */
   .topbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "brands brands"
-      "product actions";
+    display: flex;
     align-items: center;
-    min-height: 0;
-    padding: 7px max(12px, env(safe-area-inset-left)) 7px max(12px, env(safe-area-inset-right));
-    gap: 6px 8px;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    min-height: 50px;
+    padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+    gap: 8px;
   }
 
   .hrd-brands {
-    grid-area: brands;
-    gap: 10px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
     min-width: 0;
-    padding-bottom: 6px;
-    border-bottom: 1px solid #edf2f8;
+    flex: 1 1 auto;
   }
 
   .hrd-brand-item {
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
   }
 
   .hrd-brand-item svg {
-    width: 28px;
+    width: 26px;
     height: auto;
     flex-shrink: 0;
   }
 
   .hrd-brand-item.daihatsu {
-    padding-left: 10px;
+    padding-left: 9px;
   }
 
   .topbar .brand {
-    font-size: 12px;
+    font-size: 11.5px;
+    line-height: 1.05;
     white-space: nowrap;
   }
 
   .topbar .brand small {
-    font-size: 8.5px;
+    font-size: 8px;
+    margin-top: 1px;
     white-space: nowrap;
   }
 
-  .topbar .product {
-    grid-area: product;
-    border-left: 0;
-    padding-left: 0;
-    min-width: 0;
-  }
-
-  .topbar .product h1 {
-    font-size: 14px;
-    white-space: nowrap;
-  }
-
-  .topbar .product small {
+  .topbar .product,
+  .role-chip {
     display: none;
   }
 
   .portal-actions {
-    grid-area: actions;
-    margin-left: 0;
+    margin-left: auto;
     gap: 6px;
-  }
-
-  .role-chip {
-    font-size: 10px;
-    padding: 3px 8px;
-    gap: 4px;
+    flex-shrink: 0;
   }
 
   .portal-actions .btn-sm {
     padding: 6px 9px;
-    font-size: 11px;
-    min-height: 30px;
+    font-size: 11.5px;
+    min-height: 32px;
     gap: 4px;
+    border-radius: 8px;
   }
 
   /* 2. Compact Workspace & 2x2 Utility Actions */
@@ -2063,7 +2047,9 @@ th[aria-sort="descending"] .sort-icon::before {
 /* Extra-Compact Tuning for 320px – 385px Phones */
 @media (max-width: 385px) {
   .topbar {
-    padding: 6px 10px;
+    min-height: 48px;
+    padding: 7px 10px;
+    gap: 6px;
   }
 
   .hrd-brands {
@@ -2075,7 +2061,7 @@ th[aria-sort="descending"] .sort-icon::before {
   }
 
   .hrd-brand-item svg {
-    width: 24px;
+    width: 22px;
   }
 
   .hrd-brand-item.daihatsu {
@@ -2083,19 +2069,17 @@ th[aria-sort="descending"] .sort-icon::before {
   }
 
   .topbar .brand {
-    font-size: 11px;
+    font-size: 10.5px;
   }
 
   .topbar .brand small {
-    font-size: 7.5px;
+    font-size: 7.2px;
   }
 
-  .topbar .product h1 {
-    font-size: 13px;
-  }
-
-  .role-chip {
-    display: none;
+  .portal-actions .btn-sm {
+    padding: 6px 7px;
+    font-size: 11px;
+    min-height: 30px;
   }
 
   .hrd-main {
