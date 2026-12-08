@@ -44,12 +44,19 @@ export async function callProxy(action, payload = {}, options = {}) {
       const errJson = await response.json();
       serverError = errJson?.error || '';
     } catch {
-      // Abaikan jika body error bukan JSON
+      // Abaikan jika body error bukan JSON (mis. Vercel 504 Timeout atau 413/500 Payload Limit)
     }
-    throw new ApiError(
-      serverError || options.genericErrorMessage || 'Layanan belum tersedia atau permintaan ditolak.',
-      response.status
-    );
+    let fallbackMsg = options.genericErrorMessage;
+    if (!fallbackMsg) {
+      if (response.status === 504) {
+        fallbackMsg = 'Waktu proses server habis (HTTP 504). Silakan coba ulangi beberapa saat lagi.';
+      } else if (response.status === 413) {
+        fallbackMsg = 'Ukuran respon melebihi batas server (HTTP 413).';
+      } else {
+        fallbackMsg = `Layanan belum tersedia atau permintaan ditolak (HTTP ${response.status}).`;
+      }
+    }
+    throw new ApiError(serverError || fallbackMsg, response.status);
   }
 
   const json = await response.json().catch(() => ({ ok: false }));

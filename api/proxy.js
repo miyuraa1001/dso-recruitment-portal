@@ -22,6 +22,9 @@ const PROTECTED_ACTIONS = new Set([
   'createRevisionLink',
   'updateHrdData',
   'generateSingleZip',
+  'prepareTemplateExport',
+  'exportTemplateSheet',
+  'cleanupTemplateExport',
   'downloadAttachmentChunk'
 ]);
 
