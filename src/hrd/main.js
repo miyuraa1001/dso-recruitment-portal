@@ -910,12 +910,36 @@ function renderDrawerDocs(candidateId) {
   }).join('');
 }
 
+function terbilangInteger(n) {
+  const satuan = ['', 'SATU', 'DUA', 'TIGA', 'EMPAT', 'LIMA', 'ENAM', 'TUJUH', 'DELAPAN', 'SEMBILAN', 'SEPULUH', 'SEBELAS'];
+  if (!Number.isFinite(n) || n <= 0) return '';
+  if (n < 12) return satuan[n];
+  if (n < 20) return `${terbilangInteger(n - 10)} BELAS`;
+  if (n < 100) return `${terbilangInteger(Math.floor(n / 10))} PULUH${n % 10 ? ` ${terbilangInteger(n % 10)}` : ''}`;
+  if (n < 200) return `SERATUS${n % 100 ? ` ${terbilangInteger(n - 100)}` : ''}`;
+  if (n < 1000) return `${terbilangInteger(Math.floor(n / 100))} RATUS${n % 100 ? ` ${terbilangInteger(n % 100)}` : ''}`;
+  if (n < 2000) return `SERIBU${n % 1000 ? ` ${terbilangInteger(n - 1000)}` : ''}`;
+  if (n < 1000000) return `${terbilangInteger(Math.floor(n / 1000))} RIBU${n % 1000 ? ` ${terbilangInteger(n % 1000)}` : ''}`;
+  if (n < 1000000000) return `${terbilangInteger(Math.floor(n / 1000000))} JUTA${n % 1000000 ? ` ${terbilangInteger(n % 1000000)}` : ''}`;
+  if (n < 1000000000000) return `${terbilangInteger(Math.floor(n / 1000000000))} MILIAR${n % 1000000000 ? ` ${terbilangInteger(n % 1000000000)}` : ''}`;
+  return '';
+}
+
+function terbilangRupiah(rawValue) {
+  const digits = String(rawValue || '').replace(/[^\d]/g, '');
+  if (!digits) return '';
+  const num = Number(digits);
+  if (!Number.isFinite(num) || num <= 0) return '';
+  return `${terbilangInteger(num)} RUPIAH`;
+}
+
 function populateDrawerHrdForm(candidateId) {
   const candidate = state.allCandidates.find((c) => c.id === candidateId);
   if (!candidate) return;
 
   const hrd = candidate.hrd || {};
   $('hrdCandidateId').value = candidate.id;
+  $('f_namaPt').value = hrd.namaPt || '';
   $('f_noTes').value = hrd.noTes || '';
   $('f_npk').value = hrd.npk || '';
   $('f_kodePt').value = hrd.kodePt || '';
@@ -923,6 +947,7 @@ function populateDrawerHrdForm(candidateId) {
   $('f_tglMasuk').value = hrd.tglMasuk || '';
   $('f_tglDpa').value = hrd.tglDpa || '';
   $('f_gajiDpa').value = hrd.gajiDpa || '';
+  $('f_gajiTerbilang').value = hrd.gajiTerbilang || (hrd.gajiDpa ? terbilangRupiah(hrd.gajiDpa) : '');
   syncAllCustomControls($('drawerPane-hrd'));
   $('hrdFormMsg').classList.add('hidden');
 }
@@ -1478,6 +1503,12 @@ function bindEvents() {
     if (event.key === 'Escape') closeAllModals();
   });
 
+  // Auto-generate Ejaan / Terbilang Gaji Pokok saat HRD mengetik nominal
+  $('f_gajiDpa').addEventListener('input', () => {
+    const val = $('f_gajiDpa').value;
+    $('f_gajiTerbilang').value = terbilangRupiah(val);
+  });
+
   // HRD Internal Data Save (Inside Side Drawer Tab)
   $('hrdForm').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -1489,14 +1520,17 @@ function bindEvents() {
 
     try {
       const candidateId = $('hrdCandidateId').value;
+      const gajiDpaVal = $('f_gajiDpa').value.trim();
       const hrd = {
+        namaPt: $('f_namaPt').value.trim(),
         noTes: $('f_noTes').value.trim(),
         npk: $('f_npk').value.trim(),
         kodePt: $('f_kodePt').value.trim(),
         noFormPdk: $('f_noFormPdk').value.trim(),
         tglMasuk: $('f_tglMasuk').value,
         tglDpa: $('f_tglDpa').value,
-        gajiDpa: $('f_gajiDpa').value.trim()
+        gajiDpa: gajiDpaVal,
+        gajiTerbilang: $('f_gajiTerbilang').value.trim() || terbilangRupiah(gajiDpaVal)
       };
 
       await callHrdApi('updateHrdData', { candidateId, hrd }, { onUnauthorized: logout });
