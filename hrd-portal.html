@@ -427,7 +427,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="sm:col-span-2">
-                <label for="f_namaPt" class="block text-xs font-bold text-slate-700 mb-1">Nama Perusahaan (DPA &amp; BPJS TK)</label>
+                <label for="f_namaPt" class="block text-xs font-bold text-slate-700 mb-1">Nama Perusahaan / Instansi (DPA, BPJS TK &amp; Kes)</label>
                 <input id="f_namaPt" type="text" class="input" placeholder="PT ASTRA INTERNATIONAL Tbk - DSO">
               </div>
               <div>
@@ -435,8 +435,21 @@
                 <input id="f_kodePt" type="text" maxlength="6" class="input" placeholder="Contoh: DSO">
               </div>
               <div>
-                <label for="f_npk" class="block text-xs font-bold text-slate-700 mb-1">Nomor Induk Karyawan / NPK</label>
+                <label for="f_npk" class="block text-xs font-bold text-slate-700 mb-1">Nomor Pegawai / NPK</label>
                 <input id="f_npk" type="text" class="input" placeholder="NPK Karyawan">
+              </div>
+              <div>
+                <label for="f_statusPegawai" class="block text-xs font-bold text-slate-700 mb-1">Status Pegawai (BPJS Kesehatan)</label>
+                <select id="f_statusPegawai" class="input">
+                  <option value="">— Belum diisi —</option>
+                  <option value="1">1 - Tetap</option>
+                  <option value="2">2 - Kontrak</option>
+                  <option value="3">3 - Paruh Waktu</option>
+                </select>
+              </div>
+              <div>
+                <label for="f_noFormPdk" class="block text-xs font-bold text-slate-700 mb-1">No. Form PDK (AE4)</label>
+                <input id="f_noFormPdk" type="text" class="input" placeholder="/HR/AI-DSO">
               </div>
               <div>
                 <label for="f_unitKerja" class="block text-xs font-bold text-slate-700 mb-1">Nama Unit Kerja (BPJS TK)</label>
@@ -451,14 +464,10 @@
                 <input id="f_noTes" type="text" class="input" placeholder="TES-001">
               </div>
               <div>
-                <label for="f_noFormPdk" class="block text-xs font-bold text-slate-700 mb-1">No. Form PDK (AE4)</label>
-                <input id="f_noFormPdk" type="text" class="input" placeholder="/HR/AI-DSO">
-              </div>
-              <div>
-                <label for="f_tglMasuk" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Masuk Perusahaan</label>
+                <label for="f_tglMasuk" class="block text-xs font-bold text-slate-700 mb-1">TMT Kerja / Tgl Masuk Perusahaan</label>
                 <input id="f_tglMasuk" type="date" class="input">
               </div>
-              <div>
+              <div class="sm:col-span-2">
                 <label for="f_tglDpa" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kepesertaan DPA</label>
                 <input id="f_tglDpa" type="date" class="input">
               </div>
