@@ -130,13 +130,14 @@ export const FLK_JOB_FIELDS = [
 ];
 
 const FAMILY_ROW_FIELDS = [
-  ['nama', 'Nama lengkap', 'text', [], 'Nama lengkap anggota keluarga'],
-  ['nik', 'NIK (16 digit, untuk BPJS)', 'text', [], '16 digit NIK (opsional)'],
+  ['nama', 'Nama lengkap', 'text', [], 'Contoh: BUDI SANTOSO (HURUF KAPITAL)'],
+  ['nik', 'NIK (16 digit, untuk BPJS)', 'text', [], 'Contoh: 1871011505980001 (opsional)'],
   ['gender', 'Jenis kelamin (L/P)', 'select', ['L', 'P']],
-  ['tempatLahir', 'Tempat lahir', 'text', [], 'Kota tempat lahir'],
+  ['tempatLahir', 'Tempat lahir', 'text', [], 'Contoh: BANDAR LAMPUNG'],
   ['lahir', 'Tanggal lahir', 'date'],
-  ['pekerjaan', 'Pekerjaan', 'text', [], 'Contoh: Karyawan / IRT / Pelajar'],
-  ['alamat', 'Alamat', 'text', [], 'Alamat tempat tinggal']
+  ['pendidikan', 'Pendidikan terakhir', 'select', ['SD', 'SMP', 'SMA/SMK', 'D1/D2/D3', 'D4/S1', 'S2/S3', 'Belum Sekolah', 'Tidak Sekolah']],
+  ['pekerjaan', 'Pekerjaan', 'text', [], 'Contoh: KARYAWAN SWASTA / IRT / PELAJAR / WIRASWASTA'],
+  ['alamat', 'Alamat', 'text', [], 'Contoh: JL. RADEN INTAN NO. 12, BANDAR LAMPUNG']
 ];
 
 // =========================================================================
@@ -443,20 +444,64 @@ export function buildRepeatableItem(groupKey, idx, openByDefault = false) {
 }
 
 function buildPage3Education() {
+  const smaBlock = buildAccordionGroup(
+    'formal',
+    ['SMA / SMK / MA'],
+    [
+      ['sekolah', 'Nama sekolah', 'text', [], 'Contoh: SMKN 1 BANDAR LAMPUNG'],
+      ['jurusan', 'Jurusan', 'text', [], 'Contoh: IPA / IPS / AKUNTANSI / TKJ'],
+      ['tempat', 'Kota / alamat sekolah', 'text', [], 'Contoh: BANDAR LAMPUNG'],
+      ['masuk', 'Tahun masuk', 'text', [], 'Contoh: 2018'],
+      ['lulus', 'Tahun lulus', 'text', [], 'Contoh: 2021'],
+      ['status', 'Status kelulusan', 'select', ['Lulus', 'Tidak Lulus']],
+      ['nilai', 'Nilai rata-rata', 'text', [], 'Contoh: 85.5']
+    ],
+    [0]
+  );
+
+  const buildCollegeBlock = (idx, title, schoolPh, fakPh, jurPh, prodiPh) => {
+    const fields = [
+      ['sekolah', 'Nama kampus / universitas', 'text', [], schoolPh],
+      ['fakultas', 'Jenjang / Fakultas (isi jenjang jika tanpa fakultas)', 'text', [], fakPh],
+      ['jurusan', 'Jurusan', 'text', [], jurPh],
+      ['prodi', 'Program Studi (Prodi)', 'text', [], prodiPh],
+      ['tempat', 'Kota / alamat kampus', 'text', [], 'Contoh: BANDAR LAMPUNG'],
+      ['masuk', 'Tahun masuk', 'text', [], 'Contoh: 2021'],
+      ['lulus', 'Tahun lulus', 'text', [], 'Contoh: 2024'],
+      ['status', 'Status kelulusan', 'select', ['Lulus', 'Tidak Lulus']],
+      ['nilai', 'IPK', 'text', [], 'Contoh: 3.55']
+    ];
+    const inputs = fields.map(([k, label, type, opts, ph]) =>
+      buildField(`formal_${idx}_${k}`, label, type, opts, false, ph)
+    );
+    return `
+      <article>
+        <details>
+          <summary><span>${title}</span></summary>
+          ${buildGrid(...inputs)}
+        </details>
+      </article>
+    `;
+  };
+
   return [
-    '<h3>Pendidikan Formal (Minimal isi SMA/SMK)</h3>',
-    buildAccordionGroup(
-      'formal',
-      ['SMA', 'Dipl.', 'S1'],
-      [
-        ['sekolah', 'Institusi', 'text', [], 'Nama sekolah / universitas'],
-        ['jurusan', 'Jurusan', 'text', [], 'Contoh: IPA / IPS / Akuntansi'],
-        ['masuk', 'Tahun masuk', 'text', [], 'Contoh: 2018'],
-        ['lulus', 'Tahun lulus', 'text', [], 'Contoh: 2021'],
-        ['status', 'Status kelulusan', 'select', ['Lulus', 'Tidak Lulus']],
-        ['nilai', 'Nilai / IPK', 'text', [], 'Contoh: 85 / 3.50']
-      ],
-      [0]
+    '<h3>Pendidikan Formal (Wajib isi SMA/SMK; Diploma &amp; S1 sesuai jenjang Anda)</h3>',
+    smaBlock,
+    buildCollegeBlock(
+      1,
+      'Diploma (D1 / D2 / D3 / D4) — Opsional',
+      'Contoh: POLITEKNIK NEGERI LAMPUNG',
+      'Contoh: D3 / FAKULTAS EKONOMI & BISNIS',
+      'Contoh: EKONOMI & BISNIS',
+      'Contoh: AKUNTANSI PERPAJAKAN'
+    ),
+    buildCollegeBlock(
+      2,
+      'Sarjana (S1 / S2) — Opsional',
+      'Contoh: UNIVERSITAS LAMPUNG',
+      'Contoh: FAKULTAS EKONOMI & BISNIS (S1)',
+      'Contoh: MANAJEMEN / AKUNTANSI',
+      'Contoh: MANAJEMEN PEMASARAN'
     ),
     '<h3>Pendidikan Non-Formal / Kursus &amp; Sertifikasi <span class="opt-tag">(Ketik "-" jika tidak ada)</span></h3>',
     `<div id="kursusList" data-repeat-list="kursus">${buildRepeatableItem('kursus', 0, true)}</div>`,
