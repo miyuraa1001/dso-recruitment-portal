@@ -161,10 +161,21 @@ const AUTOCOMPLETE_MAP = {
   tanggalLahir: 'bday'
 };
 
+const FIELD_EXTRA_ATTRS = {
+  gelar: 'maxlength="16"',
+  npwp: 'maxlength="20" inputmode="numeric"',
+  hp: 'maxlength="13" inputmode="tel"',
+  telp: 'maxlength="12" inputmode="tel"',
+  kodePos: 'maxlength="5" inputmode="numeric"',
+  rt: 'maxlength="3" inputmode="numeric"',
+  rw: 'maxlength="3" inputmode="numeric"'
+};
+
 function buildField(key, label, type = 'text', options = [], required = false, placeholder = '') {
   const upperCls = UPPERCASE_FIELDS.has(key) ? 'class="input-upper"' : '';
   const autoAttr = `autocomplete="${AUTOCOMPLETE_MAP[key] || 'off'}"`;
-  const baseAttrs = `id="${key}" name="${key}" ${autoAttr} ${upperCls} ${required ? 'required' : ''} ${placeholder ? `placeholder="${placeholder}"` : ''}`;
+  const extraAttr = FIELD_EXTRA_ATTRS[key] || '';
+  const baseAttrs = `id="${key}" name="${key}" ${autoAttr} ${upperCls} ${extraAttr} ${required ? 'required' : ''} ${placeholder ? `placeholder="${placeholder}"` : ''}`;
 
   if (key === 'nik' || key === 'noKk') {
     const wrapId = key === 'nik' ? 'nikWrap' : 'noKkWrap';
@@ -332,23 +343,24 @@ function buildPage1Identity() {
     `<label for="posisiLainnya" id="posisiLainnyaWrap" hidden>Sebutkan posisi lainnya${reqStar(true)}<input id="posisiLainnya" name="posisiLainnya" autocomplete="off" type="text" placeholder="Ketik posisi yang dilamar (contoh: Kasir, Partman, Accounting)"></label>`,
     buildRadioField('gender', 'Jenis kelamin', ['Laki-laki', 'Perempuan'], true),
     buildField('nama', 'Nama lengkap (huruf cetak)', 'text', [], true, 'NAMA SESUAI KTP'),
+    buildField('gelar', 'Gelar (opsional)', 'text', [], false, 'Contoh: S.E., A.Md., S.Kom (kosongkan jika tidak ada)'),
     buildSelect('agama', 'Agama', ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Lainnya'], true),
     buildField('panggilan', 'Nama panggilan', 'text', [], true, 'NAMA PANGGILAN'),
-    buildField('nik', 'NIK (16 digit)', 'text', [], true, '16 digit nomor KTP'),
-    buildField('noKk', 'Nomor Kartu Keluarga / No. KK (16 digit)', 'text', [], true, '16 digit nomor Kartu Keluarga'),
+    buildField('nik', 'NIK (tepat 16 digit)', 'text', [], true, '16 digit KTP (contoh: 1871012304980001)'),
+    buildField('noKk', 'No. Kartu Keluarga / KK (tepat 16 digit)', 'text', [], true, '16 digit KK (contoh: 1871010101010001)'),
     buildField('tempatLahir', 'Tempat lahir', 'text', [], true, 'Kota tempat lahir'),
-    buildField('npwp', 'NPWP (opsional)', 'text', [], false, 'Nomor NPWP (kosongkan jika belum ada)'),
+    buildField('npwp', 'NPWP (opsional jika belum jadi)', 'text', [], false, '15-16 digit NPWP (boleh kosong dulu jika belum ada)'),
     buildField('tanggalLahir', 'Tanggal lahir', 'date', [], true),
-    buildField('hp', 'No. HP / WhatsApp', 'tel', [], true, '08xxxxxxxxxx'),
+    buildField('hp', 'No. HP / WhatsApp (maks. 13 digit)', 'tel', [], true, 'Contoh: 081234567890 (awali 08)'),
     buildField('email', 'Email aktif', 'email', [], true, 'nama@email.com'),
-    buildField('telp', 'Telepon rumah (opsional)', 'tel', [], false, 'Kosongkan jika tidak ada telepon rumah'),
+    buildField('telp', 'No. Telepon Rumah (opsional, maks. 12 digit)', 'tel', [], false, 'Contoh: 0721701234 (kosongkan jika tidak ada)'),
     buildField('alamat', 'Alamat KTP', 'textarea', [], true, 'Jalan, nomor rumah, blok sesuai KTP'),
     buildField('rt', 'RT', 'text', [], true, 'Contoh: 001'),
     buildField('rw', 'RW', 'text', [], true, 'Contoh: 002'),
     buildField('kelurahan', 'Kelurahan / Desa', 'text', [], true, 'Nama kelurahan/desa'),
     buildField('kecamatan', 'Kecamatan', 'text', [], true, 'Nama kecamatan'),
     buildField('kota', 'Kota / Kabupaten', 'text', [], true, 'Nama kota/kabupaten'),
-    buildField('kodePos', 'Kode pos', 'text', [], true, '5 digit kode pos'),
+    buildField('kodePos', 'Kode pos (5 digit)', 'text', [], true, 'Contoh: 35141'),
     buildSelect('rumah', 'Status rumah yang ditempati', ['Rumah Pribadi', 'Rumah Orang Tua', 'Kontrak', 'Sewa', 'Kost', 'Lain-lain'], true),
     buildSelect('kendaraan', 'Kendaraan yang digunakan', ['Motor', 'Mobil', 'Kendaraan Umum'], true)
   );

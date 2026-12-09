@@ -940,6 +940,8 @@ function populateDrawerHrdForm(candidateId) {
   const hrd = candidate.hrd || {};
   $('hrdCandidateId').value = candidate.id;
   $('f_namaPt').value = hrd.namaPt || '';
+  $('f_unitKerja').value = hrd.unitKerja || '';
+  $('f_kodeUnit').value = hrd.kodeUnit || '';
   $('f_noTes').value = hrd.noTes || '';
   $('f_npk').value = hrd.npk || '';
   $('f_kodePt').value = hrd.kodePt || '';
@@ -1523,6 +1525,8 @@ function bindEvents() {
       const gajiDpaVal = $('f_gajiDpa').value.trim();
       const hrd = {
         namaPt: $('f_namaPt').value.trim(),
+        unitKerja: $('f_unitKerja').value.trim(),
+        kodeUnit: $('f_kodeUnit').value.trim(),
         noTes: $('f_noTes').value.trim(),
         npk: $('f_npk').value.trim(),
         kodePt: $('f_kodePt').value.trim(),
