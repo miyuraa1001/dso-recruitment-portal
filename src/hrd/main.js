@@ -30,7 +30,7 @@ const MONITORED_DOCS = [
   { key: 'ktp',        short: 'KTP',      label: 'Fotocopy KTP',                                           required: true },
   { key: 'akte_nikah', short: 'Nikah',    label: 'Fotocopy Akte Nikah (jika sudah menikah)',               required: false, conditionalMarried: true },
   { key: 'kk',         short: 'KK',       label: 'Fotocopy Kartu Keluarga (KK)',                           required: true },
-  { key: 'npwp',       short: 'NPWP',     label: 'Fotocopy NPWP',                                          required: true },
+  { key: 'npwp',       short: 'NPWP',     label: 'Fotocopy NPWP (opsional jika belum jadi)',                required: false },
   { key: 'foto_merah', short: 'Foto 3×4', label: 'Foto Latar Merah 3×4',                                   required: true },
   { key: 'skck',       short: 'SKCK',     label: 'SKCK Aktif',                                             required: true },
   { key: 'bank_saqu',  short: 'Saqu',     label: 'SS Pembukaan Rekening Bank Saqu (tampak No. Rekening)',  required: true },

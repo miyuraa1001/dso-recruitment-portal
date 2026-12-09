@@ -29,6 +29,44 @@ const PROTECTED_ACTIONS = new Set([
 ]);
 
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 jam
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;    // Jendela rate-limit 15 menit
+const LOGIN_MAX_FAILS = 5;                 // Maks. 5 kali salah PIN per IP per 15 menit
+const loginFailTracker = new Map();        // ip -> { count, resetAt }
+
+function getClientIp(req) {
+  const fwd = req.headers['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.trim()) return fwd.split(',')[0].trim();
+  return req.headers['x-real-ip'] || req.socket?.remoteAddress || 'unknown';
+}
+
+function checkLoginRateLimit(ip) {
+  const now = Date.now();
+  const entry = loginFailTracker.get(ip);
+  if (!entry || now > entry.resetAt) {
+    if (entry) loginFailTracker.delete(ip);
+    return { blocked: false, remainingSec: 0 };
+  }
+  if (entry.count >= LOGIN_MAX_FAILS) {
+    return { blocked: true, remainingSec: Math.ceil((entry.resetAt - now) / 1000) };
+  }
+  return { blocked: false, remainingSec: 0 };
+}
+
+function recordLoginFailure(ip) {
+  const now = Date.now();
+  const entry = loginFailTracker.get(ip);
+  if (!entry || now > entry.resetAt) {
+    loginFailTracker.set(ip, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+  } else {
+    entry.count += 1;
+  }
+  // Jaga ukuran Map agar tidak membengkak
+  if (loginFailTracker.size > 1000) {
+    for (const [k, v] of loginFailTracker.entries()) {
+      if (now > v.resetAt) loginFailTracker.delete(k);
+    }
+  }
+}
 
 function safeEqual(a, b) {
   const bufA = Buffer.from(String(a || ''), 'utf8');
@@ -38,6 +76,10 @@ function safeEqual(a, b) {
 }
 
 function getSigningSecret() {
+  const dedicated = process.env.SESSION_SIGNING_SECRET || '';
+  if (dedicated.trim()) {
+    return crypto.createHash('sha256').update(`epkb-dso:${dedicated.trim()}`).digest();
+  }
   const apiSecret = process.env.API_SECRET_KEY || '';
   const adminPin = process.env.ADMIN_PIN || '';
   return crypto.createHash('sha256').update(`epkb-dso:${apiSecret}:${adminPin}`).digest();
@@ -101,15 +143,27 @@ module.exports = async (req, res) => {
   const gasUrl = process.env.GAS_WEBAPP_URL ? String(process.env.GAS_WEBAPP_URL).trim() : '';
   const apiSecret = process.env.API_SECRET_KEY ? String(process.env.API_SECRET_KEY).trim() : '';
 
-  // 1. Login Admin HRD (Terisolasi di Serverless Proxy)
+  // 1. Login Admin HRD (Terisolasi di Serverless Proxy + Rate Limiting Anti Brute-Force)
   if (action === 'adminLogin') {
     if (!configuredPin || !apiSecret) {
       return res.status(500).json({ ok: false, error: 'ADMIN_PIN atau API_SECRET_KEY belum diatur di Vercel.' });
     }
+    const clientIp = getClientIp(req);
+    const rate = checkLoginRateLimit(clientIp);
+    if (rate.blocked) {
+      res.setHeader('Retry-After', String(rate.remainingSec));
+      return res.status(429).json({
+        ok: false,
+        error: `Terlalu banyak percobaan login gagal. Coba lagi dalam ${Math.ceil(rate.remainingSec / 60)} menit.`
+      });
+    }
     const inputPin = String(body.pin || '').trim();
     if (!safeEqual(inputPin, String(configuredPin).trim())) {
+      recordLoginFailure(clientIp);
+      await new Promise((r) => setTimeout(r, 350));
       return res.status(401).json({ ok: false, error: 'PIN Admin HRD tidak valid.' });
     }
+    loginFailTracker.delete(clientIp);
     const session = signSessionToken();
     return res.status(200).json({ ok: true, token: session.token, expiresAt: session.expiresAt });
   }
@@ -135,6 +189,12 @@ module.exports = async (req, res) => {
     const token = req.headers['x-admin-token'];
     if (!verifySessionToken(token)) {
       return res.status(401).json({ ok: false, error: 'Akses ditolak. Silakan login sebagai Admin HRD.' });
+    }
+    if (action === 'downloadAttachmentChunk') {
+      const fid = String(body.fileId || '').trim();
+      if (!/^[A-Za-z0-9_-]{10,120}$/.test(fid)) {
+        return res.status(400).json({ ok: false, error: 'Format fileId tidak valid.' });
+      }
     }
   }
 

@@ -46,7 +46,8 @@ const state = {
   lastFormStep: 1,
   busy: false,
   blocked: false,
-  docFiles: new Map(), // docKey -> { file, mimeType }
+  docFiles: new Map(),     // docKey -> { file, mimeType }
+  existingDocs: new Map(), // docKey -> { fileName, size, mimeType } (khusus mode revisi)
   saveTimer: null
 };
 
@@ -93,11 +94,29 @@ function syncDynamicDocBadges() {
 
 function updateDocUploadSummary() {
   const reqSlots = getRequiredDocSlots();
-  const uploadedReqCount = reqSlots.filter((s) => state.docFiles.has(s.key)).length;
+  const uploadedReqCount = reqSlots.filter((s) => state.docFiles.has(s.key) || state.existingDocs.has(s.key)).length;
   const counterEl = $('docUploadedCounter');
   if (counterEl) {
     counterEl.textContent = `${uploadedReqCount} / ${reqSlots.length} Wajib Terunggah`;
     counterEl.classList.toggle('is-complete', uploadedReqCount === reqSlots.length);
+  }
+}
+
+function applyExistingDocSlotUI(docKey, meta) {
+  const card = $(`docCard_${docKey}`);
+  const badge = $(`docBadge_${docKey}`);
+  const info = $(`docInfo_${docKey}`);
+  if (card) {
+    card.classList.remove('is-error');
+    card.classList.add('is-uploaded');
+  }
+  if (badge) {
+    badge.textContent = '✓ Tersimpan';
+    badge.className = 'doc-upload-badge ok';
+  }
+  if (info) {
+    const sizeText = meta?.size ? ` (${(meta.size / 1048576).toFixed(2)} MB)` : '';
+    info.textContent = `Sudah tersimpan: ${meta?.fileName || docKey}${sizeText} — pilih file baru hanya jika ingin mengganti.`;
   }
 }
 
@@ -110,6 +129,12 @@ function resetDocSlotUI(docKey) {
   const info = $(`docInfo_${docKey}`);
   const removeBtn = $(`docRemove_${docKey}`);
   if (input) input.value = '';
+  if (removeBtn) removeBtn.hidden = true;
+  if (state.existingDocs.has(docKey)) {
+    applyExistingDocSlotUI(docKey, state.existingDocs.get(docKey));
+    updateDocUploadSummary();
+    return;
+  }
   if (card) card.classList.remove('is-uploaded', 'is-error');
   if (badge && slot) {
     const reqNow = isSlotRequired(slot);
@@ -117,7 +142,6 @@ function resetDocSlotUI(docKey) {
     badge.className = `doc-upload-badge ${reqNow ? 'req' : 'opt'}`;
   }
   if (info) info.textContent = 'Format PDF (NAMA_POSISI) / JPG / PNG · Maks. 5 MB';
-  if (removeBtn) removeBtn.hidden = true;
   updateDocUploadSummary();
 }
 
@@ -746,7 +770,7 @@ nextBtn.addEventListener('click', async () => {
   }
 
   const reqDocSlots = getRequiredDocSlots();
-  const missingDocs = reqDocSlots.filter((slot) => !state.docFiles.has(slot.key));
+  const missingDocs = reqDocSlots.filter((slot) => !state.docFiles.has(slot.key) && !state.existingDocs.has(slot.key));
   if (missingDocs.length > 0) {
     for (const slot of missingDocs) {
       const card = $(`docCard_${slot.key}`);
@@ -766,19 +790,27 @@ nextBtn.addEventListener('click', async () => {
 
   state.busy = true;
   renderStep();
-  nextBtn.textContent = 'Mengunggah berkas 0%...';
-  setNotice(`Sedang mengunggah ${state.docFiles.size} berkas dokumen ke server HRD Astra DSO... Mohon tunggu dan jangan tutup halaman ini.`, 'info');
+  const hasNewUploads = state.docFiles.size > 0;
+  nextBtn.textContent = hasNewUploads ? 'Mengunggah berkas 0%...' : 'Menyimpan formulir...';
+  setNotice(
+    hasNewUploads
+      ? `Sedang mengunggah ${state.docFiles.size} berkas dokumen ke server HRD Astra DSO... Mohon tunggu dan jangan tutup halaman ini.`
+      : 'Menyimpan perubahan data formulir & tanda tangan ke server HRD Astra DSO...',
+    'info'
+  );
 
   try {
-    const uploads = await uploadAllDocuments(state.docFiles, revisionToken, ({ currentIndex, total, docKey, overallPct }) => {
-      const slot = DOCUMENT_SLOTS.find((s) => s.key === docKey);
-      const docName = slot ? slot.shortLabel : docKey;
-      nextBtn.textContent = `Mengunggah ${docName} (${currentIndex}/${total}) · ${overallPct}%`;
-      setNotice(
-        `Mengunggah berkas ${currentIndex} dari ${total} (${docName}) · ${overallPct}% — Mohon jangan tutup halaman ini.`,
-        'info'
-      );
-    });
+    const uploads = hasNewUploads
+      ? await uploadAllDocuments(state.docFiles, revisionToken, ({ currentIndex, total, docKey, overallPct }) => {
+          const slot = DOCUMENT_SLOTS.find((s) => s.key === docKey);
+          const docName = slot ? slot.shortLabel : docKey;
+          nextBtn.textContent = `Mengunggah ${docName} (${currentIndex}/${total}) · ${overallPct}%`;
+          setNotice(
+            `Mengunggah berkas ${currentIndex} dari ${total} (${docName}) · ${overallPct}% — Mohon jangan tutup halaman ini.`,
+            'info'
+          );
+        })
+      : {};
     nextBtn.textContent = 'Menyimpan formulir...';
     setNotice('Seluruh berkas terunggah. Menyimpan data formulir & tanda tangan ke server HRD Astra DSO...', 'info');
     const submitRes = await callProxy(
@@ -833,11 +865,19 @@ async function init() {
     try {
       const res = await callProxy('getRevision', { token: revisionToken });
       restoreForm(res.data);
+      state.existingDocs.clear();
+      if (res.existingFiles && typeof res.existingFiles === 'object') {
+        for (const [docKey, meta] of Object.entries(res.existingFiles)) {
+          state.existingDocs.set(docKey, meta);
+          applyExistingDocSlotUI(docKey, meta);
+        }
+      }
+      updateDocUploadSummary();
       readyCheckbox.checked = true;
       state.step = 1;
       state.blocked = false;
       setNotice(
-        'Mode revisi aktif. Perbaiki data yang diperlukan lalu unggah ulang seluruh berkas dokumen wajib (format PDF: NAMA_POSISI) dan tanda tangan Anda di Langkah 7.',
+        'Mode revisi aktif. Perbaiki data yang diperlukan. Berkas yang bertanda "✓ Tersimpan" tidak perlu diunggah ulang kecuali ingin diganti, lalu bubuhkan tanda tangan Anda di Langkah 7.',
         'info'
       );
     } catch {

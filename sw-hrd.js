@@ -8,7 +8,7 @@
  * - Shell UI (/hrd-portal & aset statis) menggunakan Network-First dengan fallback cache.
  */
 
-const CACHE_NAME = 'epkb-hrd-shell-v2.24';
+const CACHE_NAME = 'epkb-hrd-shell-v2.25';
 const APP_SHELL_ASSETS = [
   '/hrd-portal',
   '/hrd-manifest.webmanifest',
