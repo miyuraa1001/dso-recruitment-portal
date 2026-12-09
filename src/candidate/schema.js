@@ -565,7 +565,7 @@ function buildPage5SocialAndProfile() {
 
   return [
     buildGrid(
-      buildField('hobi', 'Hobi / kegemaran', 'text', [], true, 'Contoh: Membaca, Olahraga'),
+      buildField('hobi', 'Hobi / kegemaran (boleh lebih dari satu, pisahkan dengan koma)', 'textarea', [], true, 'Contoh: Olahraga, Membaca, Memasak, Fotografi, Traveling (tulis semua hobi Anda)'),
       buildField('luang', 'Pengisi waktu luang', 'text', [], true, 'Cara Anda mengisi waktu luang')
     ),
     '<h3>Organisasi</h3>',
