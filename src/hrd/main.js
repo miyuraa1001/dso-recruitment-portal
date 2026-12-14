@@ -16,6 +16,7 @@ import {
   closeActiveCustomOverlay,
   formatDateIdDisplay
 } from '../shared/custom-controls.js';
+import { showConfirmDialog, showAlertDialog, showCopyDialog } from '../shared/app-dialog.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -1085,9 +1086,13 @@ async function handleCreateRevision(candidateId) {
   const candidate = state.allCandidates.find((c) => c.id === candidateId);
   if (!candidate) return;
 
-  const ok = confirm(
-    `Terbitkan link revisi 24 jam untuk ${candidate.nama}? Status kandidat akan berubah menjadi "Perlu Revisi".`
-  );
+  const ok = await showConfirmDialog({
+    title: 'Terbitkan Link Revisi 24 Jam?',
+    message: `Terbitkan tautan revisi untuk ${candidate.nama}?\nStatus kandidat akan berubah menjadi "Perlu Revisi" hingga kandidat mengirim pembaruan.`,
+    confirmText: 'Terbitkan Link',
+    cancelText: 'Batal',
+    tone: 'warning'
+  });
   if (!ok) return;
 
   try {
@@ -1159,8 +1164,13 @@ async function handleDownloadSingle(candidateId) {
     setTimeout(() => setQueueProgress(false), 2400);
   } catch (err) {
     showToast(`Gagal mengunduh ZIP: ${err.message}`, 'error', 5200);
-    alert(`Gagal mengunduh ZIP: ${err.message}`);
     setQueueProgress(false);
+    await showAlertDialog({
+      title: 'Gagal Mengunduh Paket ZIP',
+      message: err.message || 'Terjadi kendala saat menyiapkan berkas ZIP kandidat.',
+      okText: 'Mengerti',
+      tone: 'error'
+    });
   } finally {
     state.isDownloading = false;
     if (state.activeDrawerId) $('drawerBtnZip').disabled = false;
@@ -1208,7 +1218,12 @@ async function handleBulkDownload() {
     }
 
     if (errors.length) {
-      alert(`Sebagian kandidat gagal diproses:\n- ${errors.join('\n- ')}`);
+      await showAlertDialog({
+        title: 'Sebagian Kandidat Gagal Diproses',
+        message: `Daftar kendala saat unduh Bulk ZIP:\n• ${errors.join('\n• ')}`,
+        okText: 'Tutup',
+        tone: 'warning'
+      });
     }
   } finally {
     state.isDownloading = false;
@@ -1336,7 +1351,12 @@ function bindEvents() {
         await navigator.clipboard.writeText(candidateUrl);
         showToast('Tautan formulir kandidat disalin ke clipboard.', 'success', 2400);
       } catch {
-        prompt('Salin tautan formulir kandidat:', candidateUrl);
+        await showCopyDialog({
+          title: 'Salin Tautan Formulir Kandidat',
+          message: 'Salin tautan formulir E-PKB berikut untuk dibagikan kepada kandidat:',
+          value: candidateUrl,
+          closeText: 'Tutup'
+        });
       }
       if (label) {
         label.textContent = '✓ Tersalin!';

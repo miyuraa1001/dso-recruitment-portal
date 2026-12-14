@@ -6,6 +6,7 @@
  */
 
 import { escapeHtml, formatWhatsAppPhone } from '../shared/utils.js';
+import { showConfirmDialog } from '../shared/app-dialog.js';
 
 const TEMPLATE_STORAGE_KEY = 'epkb_hrd_wa_template_v2';
 
@@ -400,9 +401,16 @@ export function initWaSender() {
   });
 
   // 6. Bersihkan seluruh daftar antrean
-  $('btnWaClearQueue').addEventListener('click', () => {
+  $('btnWaClearQueue').addEventListener('click', async () => {
     if (!queue.length) return;
-    if (!confirm('Hapus seluruh nomor kandidat dari antrean WhatsApp?')) return;
+    const confirmed = await showConfirmDialog({
+      title: 'Kosongkan Antrean WhatsApp?',
+      message: 'Seluruh nomor kandidat yang ada di daftar antrean WhatsApp akan dihapus.',
+      confirmText: 'Ya, Kosongkan',
+      cancelText: 'Batal',
+      tone: 'danger'
+    });
+    if (!confirmed) return;
     queue = [];
     parseHint.textContent = '';
     renderQueue();

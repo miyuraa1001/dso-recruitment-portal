@@ -24,6 +24,7 @@ import {
   focusInvalidCustomControl,
   closeActiveCustomOverlay
 } from '../shared/custom-controls.js';
+import { showConfirmDialog } from '../shared/app-dialog.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -578,8 +579,15 @@ allowDraftCheckbox.addEventListener('change', () => {
 
 $('erase').addEventListener('click', () => signaturePad.clear());
 
-clearBtn.addEventListener('click', () => {
-  if (!confirm('Hapus semua isian draft pada perangkat ini?')) return;
+clearBtn.addEventListener('click', async () => {
+  const confirmed = await showConfirmDialog({
+    title: 'Hapus Draft Formulir?',
+    message: 'Seluruh isian draft yang tersimpan pada perangkat ini akan dihapus dan formulir kembali ke awal.',
+    confirmText: 'Ya, Hapus Draft',
+    cancelText: 'Batal',
+    tone: 'danger'
+  });
+  if (!confirmed) return;
   clearTimeout(state.saveTimer);
   draftStorage.clear();
   formEl.reset();
