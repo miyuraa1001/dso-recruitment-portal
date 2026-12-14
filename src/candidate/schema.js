@@ -48,7 +48,7 @@ export const STEP_TITLES = [
   'Pendidikan & Bahasa',
   'Riwayat Pekerjaan & Minat',
   'Aktivitas Sosial & Gambaran Diri',
-  'Rekening, BPJS & Tanda Tangan'
+  'Rekening, BPJS & Dokumen'
 ];
 
 export const STEP_SUBTITLES = [
@@ -58,7 +58,7 @@ export const STEP_SUBTITLES = [
   'Lengkapi riwayat pendidikan formal, kursus, dan bahasa asing.',
   'Ceritakan pengalaman kerja dan 3 prioritas bidang pekerjaan Anda.',
   'Ceritakan aktivitas sosial, kelebihan, kekurangan, dan gambaran diri Anda.',
-  'Lengkapi rekening Bank Saqu, BPJS, unggah masing-masing dokumen terpisah, dan tanda tangan digital.'
+  'Lengkapi rekening Bank Saqu, BPJS, dan unggah masing-masing dokumen persyaratan terpisah.'
 ];
 
 export const NEXT_BUTTON_LABELS = [
@@ -112,7 +112,7 @@ export const STEP_GUIDES = [
     'Pastikan nomor rekening Bank Saqu & nama pemegang sudah benar.',
     'Unggah setiap berkas PDF pada kolomnya masing-masing (format nama file: NAMA_POSISI, maks. 5 MB/berkas; JPG/PNG juga diterima).',
     'Jika status Menikah, wajib mengunggah Fotocopy Akte Nikah. Pastikan SS Bank Saqu jelas menampilkan No. Rekening.',
-    'Bubuhkan tanda tangan digital rapi sebelum menekan Simpan & Kirim.'
+    'Tanda tangan dilakukan secara langsung (tanda tangan basah) saat verifikasi berkas di kantor HRD Astra DSO.'
   ]
 ];
 
@@ -660,18 +660,13 @@ function buildPage6BankAndSignature() {
     <article>
       <div class="doc-section-head">
         <h3>Unggah Berkas PDF Persyaratan (Format Nama: NAMA_POSISI)</h3>
-        <span class="doc-counter-pill" id="docUploadedCounter">0 / 8 Wajib Terunggah</span>
+        <span class="doc-counter-pill" id="docUploadedCounter">0 / 7 Wajib Terunggah</span>
       </div>
       <div class="doc-upload-grid">${uploadCardsHtml}</div>
     </article>
-    <article>
-      <h3>Tanda tangan kandidat ${reqStar(true)}</h3>
-      <canvas id="signature" width="1000" height="360" aria-label="Area tanda tangan"></canvas>
-      <button type="button" class="btn-secondary" id="erase">Hapus / Ulangi</button>
-    </article>
     <label class="consent-card">
       <input type="checkbox" name="declare" required>
-      <span>Saya menyatakan seluruh data dan berkas dokumen yang diunggah adalah benar serta dapat dipertanggungjawabkan.</span>
+      <span>Saya menyatakan seluruh data dan berkas dokumen yang diunggah adalah benar serta siap menandatangani formulir secara langsung (tanda tangan basah) saat verifikasi HRD.</span>
     </label>
   `;
 }

@@ -16,7 +16,6 @@ import {
   buildRepeatableItem
 } from './schema.js';
 import { createDraftStorage } from './draft-storage.js';
-import { createSignaturePad } from './signature-pad.js';
 import { validateDocumentFile, uploadAllDocuments } from './pdf-uploader.js';
 import {
   enhanceAllCustomControls,
@@ -62,7 +61,6 @@ const nikInput = $('nik');
 const nikWrap = $('nikWrap');
 const noKkInput = $('noKk');
 const noKkWrap = $('noKkWrap');
-const signaturePad = createSignaturePad($('signature'));
 
 function isSlotRequired(slot) {
   if (slot.required) return true;
@@ -577,8 +575,6 @@ allowDraftCheckbox.addEventListener('change', () => {
   }
 });
 
-$('erase').addEventListener('click', () => signaturePad.clear());
-
 clearBtn.addEventListener('click', async () => {
   const confirmed = await showConfirmDialog({
     title: 'Hapus Draft Formulir?',
@@ -596,7 +592,6 @@ clearBtn.addEventListener('click', async () => {
   syncConditionalRequired();
   syncAllCustomControls(formEl);
   resetAllDocSlots();
-  signaturePad.clear();
   setAutosaveVisible(false);
   state.step = 0;
   state.lastFormStep = 1;
@@ -791,11 +786,6 @@ nextBtn.addEventListener('click', async () => {
     return;
   }
 
-  if (!signaturePad.hasInk()) {
-    setNotice('Tanda tangan digital wajib dilengkapi sebelum mengirim formulir.');
-    return;
-  }
-
   state.busy = true;
   renderStep();
   const hasNewUploads = state.docFiles.size > 0;
@@ -803,7 +793,7 @@ nextBtn.addEventListener('click', async () => {
   setNotice(
     hasNewUploads
       ? `Sedang mengunggah ${state.docFiles.size} berkas dokumen ke server HRD Astra DSO... Mohon tunggu dan jangan tutup halaman ini.`
-      : 'Menyimpan perubahan data formulir & tanda tangan ke server HRD Astra DSO...',
+      : 'Menyimpan perubahan data formulir ke server HRD Astra DSO...',
     'info'
   );
 
@@ -820,13 +810,13 @@ nextBtn.addEventListener('click', async () => {
         })
       : {};
     nextBtn.textContent = 'Menyimpan formulir...';
-    setNotice('Seluruh berkas terunggah. Menyimpan data formulir & tanda tangan ke server HRD Astra DSO...', 'info');
+    setNotice('Seluruh berkas terunggah. Menyimpan data formulir ke server HRD Astra DSO...', 'info');
     const submitRes = await callProxy(
       'submitCandidate',
       {
         data: serializeForm({ resolveCustomPosisi: true }),
         revisionToken: revisionToken || null,
-        signature: signaturePad.toDataURL(),
+        signature: '',
         uploads
       },
       { genericErrorMessage: 'Permintaan tidak dapat diproses. Hubungi petugas rekrutmen.' }
@@ -838,7 +828,6 @@ nextBtn.addEventListener('click', async () => {
     resetRepeatableGroups();
     syncNikCheck();
     syncAllCustomControls(formEl);
-    signaturePad.clear();
     resetAllDocSlots();
     formEl.hidden = true;
     setAutosaveVisible(false);
@@ -885,7 +874,7 @@ async function init() {
       state.step = 1;
       state.blocked = false;
       setNotice(
-        'Mode revisi aktif. Perbaiki data yang diperlukan. Berkas yang bertanda "✓ Tersimpan" tidak perlu diunggah ulang kecuali ingin diganti, lalu bubuhkan tanda tangan Anda di Langkah 7.',
+        'Mode revisi aktif. Perbaiki data yang diperlukan. Berkas yang bertanda "✓ Tersimpan" tidak perlu diunggah ulang kecuali ingin diganti, lalu klik Simpan & Kirim di Langkah 7.',
         'info'
       );
     } catch {
