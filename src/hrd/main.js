@@ -33,7 +33,7 @@ const MONITORED_DOCS = [
   { key: 'kk',         short: 'KK',       label: 'Fotocopy Kartu Keluarga (KK)',                           required: true },
   { key: 'npwp',       short: 'NPWP',     label: 'Fotocopy NPWP (opsional jika belum jadi)',                required: false },
   { key: 'foto_merah', short: 'Foto 3×4', label: 'Foto Latar Merah 3×4',                                   required: true },
-  { key: 'skck',       short: 'SKCK',     label: 'SKCK Aktif',                                             required: true },
+  { key: 'skck',       short: 'SKCK',     label: 'SKCK Aktif (opsional jika belum jadi)',                  required: false },
   { key: 'bank_saqu',  short: 'Saqu',     label: 'SS Pembukaan Rekening Bank Saqu (tampak No. Rekening)',  required: true },
   { key: 'bpjs_kes',   short: 'BPJS K',   label: 'Kartu BPJS Kesehatan (opsional)',                        required: false },
   { key: 'bpjs_tk',    short: 'BPJS TK',  label: 'Kartu BPJS Ketenagakerjaan (opsional)',                  required: false }
@@ -1082,6 +1082,62 @@ function closeAllModals() {
   $('iosInstallModal').hidden = true;
 }
 
+function buildRevisionWaMessage(candidate, revisionUrl) {
+  const files = candidate.files || {};
+  const isMarried = /menikah/i.test(String(candidate?.nikah || ''));
+  const checklistForWa = [
+    { key: 'cv',         label: 'CV (Curriculum Vitae)' },
+    { key: 'ijazah',     label: 'Ijazah + Nilai (Transkrip)' },
+    { key: 'ktp',        label: 'Fotocopy KTP' },
+    ...(isMarried ? [{ key: 'akte_nikah', label: 'Fotocopy Akte Nikah' }] : []),
+    { key: 'kk',         label: 'Fotocopy Kartu Keluarga (KK)' },
+    { key: 'npwp',       label: 'Fotocopy NPWP' },
+    { key: 'foto_merah', label: 'Foto Latar Merah 3×4' },
+    { key: 'skck',       label: 'SKCK Aktif' },
+    { key: 'bank_saqu',  label: 'SS Pembukaan Rekening Bank Saqu' }
+  ];
+
+  const missingDocs = checklistForWa.filter((d) => !(files[d.key] && files[d.key].fileId)).map((d) => d.label);
+  const missingFields = Array.isArray(candidate.missingFields) ? candidate.missingFields : [];
+
+  const lines = [
+    `Halo ${candidate.nama},`,
+    'Terima kasih telah mengisi formulir E-PKB PT Astra International Tbk - Daihatsu Sales Operation (DSO).',
+    ''
+  ];
+
+  if (missingDocs.length > 0 || missingFields.length > 0) {
+    lines.push('Berdasarkan pengecekan HRD, masih terdapat data/berkas berikut yang perlu dilengkapi:');
+    if (missingDocs.length > 0) {
+      lines.push('');
+      lines.push('*Berkas yang belum diunggah:*');
+      missingDocs.forEach((docLabel) => lines.push(`• ${docLabel}`));
+    }
+    if (missingFields.length > 0) {
+      lines.push('');
+      lines.push('*Data formulir yang belum lengkap:*');
+      missingFields.forEach((fieldLabel) => lines.push(`• ${fieldLabel}`));
+    }
+  } else {
+    lines.push('Berdasarkan pengecekan HRD, terdapat data/berkas E-PKB DSO yang perlu diperbaiki.');
+  }
+
+  lines.push('');
+  lines.push('Berkas yang sudah tersimpan tidak perlu diunggah ulang — cukup lengkapi bagian yang kurang melalui tautan revisi berikut (berlaku 24 jam):');
+  lines.push(revisionUrl);
+  lines.push('');
+  lines.push('Terima kasih.');
+  lines.push('Tim HRD — Astra Daihatsu DSO');
+
+  return lines.join('\n');
+}
+
+function syncRevWaLink(phoneRaw, messageText) {
+  const waPhone = formatWhatsAppPhone(phoneRaw);
+  const encoded = encodeURIComponent(messageText || '');
+  $('btnWaRev').href = waPhone ? `https://wa.me/${waPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+}
+
 async function handleCreateRevision(candidateId) {
   const candidate = state.allCandidates.find((c) => c.id === candidateId);
   if (!candidate) return;
@@ -1108,11 +1164,13 @@ async function handleCreateRevision(candidateId) {
     $('revUrlInput').value = revisionUrl;
     $('revCopyNotice').classList.add('hidden');
 
-    const waPhone = formatWhatsAppPhone(candidate.hp);
-    const waText = encodeURIComponent(
-      `Halo ${candidate.nama}, terdapat data/berkas E-PKB DSO yang perlu diperbaiki. Silakan buka tautan revisi berikut (berlaku 24 jam):\n${revisionUrl}`
-    );
-    $('btnWaRev').href = waPhone ? `https://wa.me/${waPhone}?text=${waText}` : `https://wa.me/?text=${waText}`;
+    const waMessage = buildRevisionWaMessage(candidate, revisionUrl);
+    const msgInput = $('revWaMessage');
+    if (msgInput) {
+      msgInput.value = waMessage;
+      msgInput.dataset.phone = candidate.hp || '';
+    }
+    syncRevWaLink(candidate.hp, waMessage);
     $('revModal').hidden = false;
     showToast(`Link revisi untuk ${candidate.nama} berhasil diterbitkan.`, 'success');
   } catch (err) {
@@ -1591,6 +1649,23 @@ function bindEvents() {
       document.execCommand('copy');
     }
     $('revCopyNotice').classList.remove('hidden');
+  });
+
+  $('revWaMessage').addEventListener('input', () => {
+    const el = $('revWaMessage');
+    syncRevWaLink(el.dataset.phone || '', el.value);
+  });
+
+  $('btnCopyRevMsg').addEventListener('click', async () => {
+    const el = $('revWaMessage');
+    try {
+      await navigator.clipboard.writeText(el.value);
+      showToast('Pesan revisi WhatsApp disalin ke clipboard.', 'success', 2400);
+    } catch {
+      el.select();
+      document.execCommand('copy');
+      showToast('Pesan revisi WhatsApp disalin.', 'success', 2400);
+    }
   });
 }
 

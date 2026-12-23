@@ -4,15 +4,15 @@
  */
 
 export const DOCUMENT_SLOTS = [
-  { key: 'cv',         code: 'CV',                   shortLabel: 'CV',         label: 'CV (Curriculum Vitae)',                                    required: true,  hint: 'Scan PDF Daftar Riwayat Hidup terbaru (otomatis dinamai NAMA_POSISI_CV)' },
-  { key: 'ijazah',     code: 'IJAZAH_NILAI',         shortLabel: 'Ijazah',     label: 'Ijazah + Nilai (Transkrip)',                               required: true,  hint: 'Scan PDF Ijazah & Daftar Nilai/Transkrip pendidikan terakhir' },
-  { key: 'ktp',        code: 'KTP',                  shortLabel: 'KTP',        label: 'Fotocopy KTP',                                             required: true,  hint: 'Scan PDF/foto e-KTP yang terbaca jelas (otomatis dinamai NAMA_POSISI_KTP)' },
-  { key: 'akte_nikah', code: 'AKTE_NIKAH',           shortLabel: 'Akte Nikah', label: 'Fotocopy Akte Nikah (jika sudah menikah)',                 required: false, conditionalMarried: true, hint: 'Wajib diunggah jika status pernikahan Menikah (scan PDF Akte/Buku Nikah)' },
-  { key: 'kk',         code: 'KK',                   shortLabel: 'KK',         label: 'Fotocopy Kartu Keluarga (KK)',                             required: true,  hint: 'Scan PDF Kartu Keluarga lengkap yang terbaca jelas' },
-  { key: 'npwp',       code: 'NPWP',                 shortLabel: 'NPWP',       label: 'Fotocopy NPWP (opsional jika belum jadi)',                 required: false, hint: 'Scan PDF kartu/e-NPWP jika sudah ada (boleh kosong dulu jika belum jadi, dapat dilengkapi via revisi HRD)' },
-  { key: 'foto_merah', code: 'FOTO_LATAR_MERAH',     shortLabel: 'Foto 3×4',   label: 'Foto Latar Merah 3×4',                                     required: true,  hint: 'Pas foto terbaru latar belakang merah (PDF / JPG / PNG)' },
-  { key: 'skck',       code: 'SKCK',                 shortLabel: 'SKCK',       label: 'SKCK Aktif',                                               required: true,  hint: 'Scan PDF SKCK yang masih berlaku/aktif' },
-  { key: 'bank_saqu',  code: 'SS_BANK_SAQU',         shortLabel: 'Saqu',       label: 'SS Pembukaan Rekening Bank Saqu (tampak No. Rekening)',    required: true,  hint: 'Screenshot/PDF aplikasi Bank Saqu yang menampilkan Nomor Rekening & Nama Anda' },
+  { key: 'cv',         code: 'CV',                   shortLabel: 'CV',         label: 'CV (Curriculum Vitae)',                                    required: false, hint: 'Scan PDF Daftar Riwayat Hidup terbaru (boleh menyusul via revisi HRD jika belum siap)' },
+  { key: 'ijazah',     code: 'IJAZAH_NILAI',         shortLabel: 'Ijazah',     label: 'Ijazah + Nilai (Transkrip)',                               required: false, hint: 'Scan PDF Ijazah & Daftar Nilai/Transkrip pendidikan terakhir (boleh menyusul jika belum siap)' },
+  { key: 'ktp',        code: 'KTP',                  shortLabel: 'KTP',        label: 'Fotocopy KTP',                                             required: false, hint: 'Scan PDF/foto e-KTP yang terbaca jelas (boleh menyusul jika KTP sedang dalam perbaikan/hilang)' },
+  { key: 'akte_nikah', code: 'AKTE_NIKAH',           shortLabel: 'Akte Nikah', label: 'Fotocopy Akte Nikah (jika sudah menikah)',                 required: false, conditionalMarried: true, hint: 'Khusus status Menikah — boleh menyusul via revisi HRD jika belum siap' },
+  { key: 'kk',         code: 'KK',                   shortLabel: 'KK',         label: 'Fotocopy Kartu Keluarga (KK)',                             required: false, hint: 'Scan PDF Kartu Keluarga lengkap (boleh menyusul jika KK sedang dalam perbaikan)' },
+  { key: 'npwp',       code: 'NPWP',                 shortLabel: 'NPWP',       label: 'Fotocopy NPWP (opsional jika belum jadi)',                 required: false, hint: 'Scan PDF kartu/e-NPWP jika sudah ada (boleh kosong dulu jika belum jadi, dilengkapi via revisi HRD)' },
+  { key: 'foto_merah', code: 'FOTO_LATAR_MERAH',     shortLabel: 'Foto 3×4',   label: 'Foto Latar Merah 3×4',                                     required: false, hint: 'Pas foto terbaru latar belakang merah (PDF / JPG / PNG — boleh menyusul jika belum siap)' },
+  { key: 'skck',       code: 'SKCK',                 shortLabel: 'SKCK',       label: 'SKCK Aktif (opsional jika belum jadi)',                    required: false, hint: 'Scan PDF SKCK aktif jika sudah ada (boleh kosong dulu jika SKCK belum jadi, dilengkapi via revisi HRD)' },
+  { key: 'bank_saqu',  code: 'SS_BANK_SAQU',         shortLabel: 'Saqu',       label: 'SS Pembukaan Rekening Bank Saqu (tampak No. Rekening)',    required: false, hint: 'Screenshot/PDF aplikasi Bank Saqu yang menampilkan Nomor Rekening & Nama Anda (boleh menyusul)' },
   { key: 'bpjs_kes',   code: 'BPJS_KESEHATAN',       shortLabel: 'BPJS K',     label: 'Kartu BPJS Kesehatan (jika ada)',                          required: false, hint: 'Opsional — unggah jika sudah memiliki kartu BPJS Kesehatan' },
   { key: 'bpjs_tk',    code: 'BPJS_KETENAGAKERJAAN', shortLabel: 'BPJS TK',    label: 'Kartu BPJS Ketenagakerjaan / KPJ (jika ada)',              required: false, hint: 'Opsional — unggah jika sudah memiliki kartu BPJS TK/KPJ' }
 ];
@@ -110,8 +110,8 @@ export const STEP_GUIDES = [
   ],
   [
     'Pastikan nomor rekening Bank Saqu & nama pemegang sudah benar.',
-    'Unggah setiap berkas PDF pada kolomnya masing-masing (format nama file: NAMA_POSISI, maks. 5 MB/berkas; JPG/PNG juga diterima).',
-    'Jika status Menikah, wajib mengunggah Fotocopy Akte Nikah. Pastikan SS Bank Saqu jelas menampilkan No. Rekening.',
+    'Unggah berkas PDF/JPG/PNG yang sudah siap saat ini (maks. 5 MB/berkas).',
+    'Jika ada berkas yang belum jadi atau sedang dalam perbaikan (misal SKCK, KTP, KK, NPWP), boleh dikosongkan dulu dan dilengkapi kemudian melalui link revisi dari HRD.',
     'Tanda tangan dilakukan secara langsung (tanda tangan basah) saat verifikasi berkas di kantor HRD Astra DSO.'
   ]
 ];
@@ -619,8 +619,8 @@ function buildPage6BankAndSignature() {
             <strong class="doc-upload-title">${slot.label}<span id="docStar_${slot.key}">${slot.required ? reqStar(true) : ''}</span></strong>
             <span class="doc-upload-hint">${slot.hint}</span>
           </div>
-          <span class="doc-upload-badge ${slot.required ? 'req' : 'opt'}" id="docBadge_${slot.key}">
-            ${slot.required ? 'Wajib' : slot.conditionalMarried ? 'Jika Menikah' : 'Opsional'}
+          <span class="doc-upload-badge opt" id="docBadge_${slot.key}">
+            ${slot.conditionalMarried ? 'Jika Menikah' : 'Boleh Menyusul'}
           </span>
         </div>
         <div class="doc-upload-input-row">
@@ -659,9 +659,12 @@ function buildPage6BankAndSignature() {
     )}
     <article>
       <div class="doc-section-head">
-        <h3>Unggah Berkas PDF Persyaratan (Format Nama: NAMA_POSISI)</h3>
-        <span class="doc-counter-pill" id="docUploadedCounter">0 / 7 Wajib Terunggah</span>
+        <h3>Unggah Berkas Persyaratan (Opsional / Boleh Menyusul via Revisi HRD)</h3>
+        <span class="doc-counter-pill" id="docUploadedCounter">0 / 11 Berkas Diunggah</span>
       </div>
+      <p style="margin:0 0 12px;font-size:12.5px;color:#475569;line-height:1.5;">
+        Unggah berkas yang sudah Anda miliki sekarang. Apabila ada berkas yang belum jadi atau sedang dalam perbaikan (misalnya SKCK, KTP, KK, atau NPWP), Anda tetap bisa mengirim formulir dan melengkapinya kemudian melalui tautan revisi dari HRD.
+      </p>
       <div class="doc-upload-grid">${uploadCardsHtml}</div>
     </article>
     <label class="consent-card">

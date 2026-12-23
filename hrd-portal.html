@@ -538,16 +538,27 @@
 
       <div class="mt-4 space-y-3.5">
         <p class="text-xs text-slate-600 leading-relaxed m-0">
-          Status kandidat telah diubah menjadi <strong>Perlu Revisi</strong>. Kirimkan tautan sekali pakai berikut ke kandidat untuk memperbaiki data &amp; mengunggah ulang berkas:
+          Status kandidat telah diubah menjadi <strong>Perlu Revisi</strong>. Sistem otomatis merangkum berkas &amp; data yang belum lengkap ke dalam pesan WhatsApp di bawah ini:
         </p>
-        <div class="flex gap-2">
-          <input id="revUrlInput" type="text" readonly class="input font-mono text-xs bg-slate-50">
-          <button id="btnCopyRev" type="button" class="btn btn-primary shrink-0">Salin</button>
+        <div>
+          <label for="revUrlInput" class="block text-[11px] font-bold text-slate-700 mb-1">Tautan Revisi (Sekali Pakai · 24 Jam)</label>
+          <div class="flex gap-2">
+            <input id="revUrlInput" type="text" readonly class="input font-mono text-xs bg-slate-50">
+            <button id="btnCopyRev" type="button" class="btn btn-primary shrink-0">Salin Link</button>
+          </div>
+          <p id="revCopyNotice" class="text-xs text-emerald-700 font-semibold mt-1 hidden">✓ Tautan revisi berhasil disalin ke clipboard.</p>
         </div>
-        <p id="revCopyNotice" class="text-xs text-emerald-700 font-semibold hidden">✓ Tautan revisi berhasil disalin ke clipboard.</p>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label for="revWaMessage" class="block text-[11px] font-bold text-slate-700 m-0">Pesan WhatsApp untuk Kandidat (otomatis memuat kekurangan — bisa diedit)</label>
+            <button id="btnCopyRevMsg" type="button" class="btn btn-ghost btn-xs text-[#0b5ed7]">Salin Pesan</button>
+          </div>
+          <textarea id="revWaMessage" rows="8" class="input text-xs leading-relaxed" style="min-height:150px;resize:vertical;"></textarea>
+        </div>
 
         <div class="flex justify-between items-center pt-3.5 border-t border-slate-200">
-          <a id="btnWaRev" href="#" target="_blank" rel="noopener" class="btn btn-secondary text-emerald-700 border-emerald-300">
+          <a id="btnWaRev" href="#" target="_blank" rel="noopener" class="btn btn-wa text-white">
             Kirim via WhatsApp
           </a>
           <button type="button" data-close-rev class="btn btn-secondary">Tutup</button>

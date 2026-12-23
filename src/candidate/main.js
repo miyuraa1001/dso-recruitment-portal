@@ -62,29 +62,27 @@ const nikWrap = $('nikWrap');
 const noKkInput = $('noKk');
 const noKkWrap = $('noKkWrap');
 
-function isSlotRequired(slot) {
-  if (slot.required) return true;
-  if (slot.conditionalMarried) {
-    return ($('nikah')?.value || '') === 'Menikah';
-  }
+function isSlotRequired() {
+  // Seluruh slot unggah berkas bersifat opsional/boleh menyusul agar kandidat yang dokumennya
+  // sedang dalam proses (SKCK, KTP, KK, NPWP, dll.) tetap dapat submit & melengkapi via link revisi HRD.
   return false;
 }
 
 function getRequiredDocSlots() {
-  return DOCUMENT_SLOTS.filter((s) => isSlotRequired(s));
+  return [];
 }
 
 function syncDynamicDocBadges() {
   for (const slot of DOCUMENT_SLOTS) {
     if (!slot.conditionalMarried) continue;
-    const reqNow = isSlotRequired(slot);
+    const isMarriedNow = ($('nikah')?.value || '') === 'Menikah';
     const star = $(`docStar_${slot.key}`);
-    if (star) star.innerHTML = reqNow ? '<span class="req-star">*</span>' : '';
-    if (!state.docFiles.has(slot.key)) {
+    if (star) star.innerHTML = '';
+    if (!state.docFiles.has(slot.key) && !state.existingDocs.has(slot.key)) {
       const badge = $(`docBadge_${slot.key}`);
       if (badge) {
-        badge.textContent = reqNow ? 'Wajib (Menikah)' : 'Jika Menikah';
-        badge.className = `doc-upload-badge ${reqNow ? 'req' : 'opt'}`;
+        badge.textContent = isMarriedNow ? 'Menikah (Boleh Menyusul)' : 'Jika Menikah';
+        badge.className = 'doc-upload-badge opt';
       }
     }
   }
@@ -92,12 +90,11 @@ function syncDynamicDocBadges() {
 }
 
 function updateDocUploadSummary() {
-  const reqSlots = getRequiredDocSlots();
-  const uploadedReqCount = reqSlots.filter((s) => state.docFiles.has(s.key) || state.existingDocs.has(s.key)).length;
+  const uploadedCount = DOCUMENT_SLOTS.filter((s) => state.docFiles.has(s.key) || state.existingDocs.has(s.key)).length;
   const counterEl = $('docUploadedCounter');
   if (counterEl) {
-    counterEl.textContent = `${uploadedReqCount} / ${reqSlots.length} Wajib Terunggah`;
-    counterEl.classList.toggle('is-complete', uploadedReqCount === reqSlots.length);
+    counterEl.textContent = `${uploadedCount} / ${DOCUMENT_SLOTS.length} Berkas Diunggah`;
+    counterEl.classList.toggle('is-complete', uploadedCount >= 7);
   }
 }
 
@@ -136,9 +133,8 @@ function resetDocSlotUI(docKey) {
   }
   if (card) card.classList.remove('is-uploaded', 'is-error');
   if (badge && slot) {
-    const reqNow = isSlotRequired(slot);
-    badge.textContent = reqNow ? (slot.conditionalMarried ? 'Wajib (Menikah)' : 'Wajib') : slot.conditionalMarried ? 'Jika Menikah' : 'Opsional';
-    badge.className = `doc-upload-badge ${reqNow ? 'req' : 'opt'}`;
+    badge.textContent = slot.conditionalMarried ? 'Jika Menikah' : 'Boleh Menyusul';
+    badge.className = 'doc-upload-badge opt';
   }
   if (info) info.textContent = 'Format PDF (NAMA_POSISI) / JPG / PNG · Maks. 5 MB';
   updateDocUploadSummary();
