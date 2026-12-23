@@ -21,6 +21,7 @@ const PROTECTED_ACTIONS = new Set([
   'listCandidates',
   'createRevisionLink',
   'updateHrdData',
+  'deleteCandidateFile',
   'generateSingleZip',
   'prepareTemplateExport',
   'exportTemplateSheet',

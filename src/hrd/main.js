@@ -900,11 +900,12 @@ function renderDrawerDocs(candidateId) {
             ${hasFile ? `${escapeHtml(f.fileName || doc.short)}${sizeText ? ` · ${sizeText}` : ''}` : missingLabel}
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
           <span class="doc-pill ${hasFile ? 'ok' : reqForCand ? 'miss' : ''}">
             ${badgeLabel}
           </span>
           ${hasFile ? `<a href="${viewUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-xs">Buka</a>` : ''}
+          ${hasFile ? `<button type="button" class="btn btn-secondary btn-xs text-red-600 border-red-200 hover:bg-red-50" data-delete-doc="${escapeHtml(doc.key)}" data-id="${escapeHtml(candidate.id)}" title="Hapus berkas dari Drive & kosongkan slot">Hapus</button>` : ''}
         </div>
       </div>
     `;
@@ -1136,6 +1137,43 @@ function syncRevWaLink(phoneRaw, messageText) {
   const waPhone = formatWhatsAppPhone(phoneRaw);
   const encoded = encodeURIComponent(messageText || '');
   $('btnWaRev').href = waPhone ? `https://wa.me/${waPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+}
+
+async function handleDeleteCandidateDoc(candidateId, docKey, triggerBtn) {
+  const candidate = state.allCandidates.find((c) => c.id === candidateId);
+  const docMeta = MONITORED_DOCS.find((d) => d.key === docKey);
+  if (!candidate) return;
+
+  const docLabel = docMeta ? docMeta.label : docKey.toUpperCase();
+  const confirmed = await showConfirmDialog({
+    title: 'Hapus Dokumen Kandidat?',
+    message: `Hapus berkas "${docLabel}" milik ${candidate.nama}?\nFile akan dipindahkan ke Trash Google Drive dan slot dokumen akan dikosongkan agar kandidat dapat mengunggah ulang lewat link revisi.`,
+    confirmText: 'Ya, Hapus Dokumen',
+    cancelText: 'Batal',
+    tone: 'danger'
+  });
+  if (!confirmed) return;
+
+  if (triggerBtn) {
+    triggerBtn.disabled = true;
+    triggerBtn.textContent = 'Menghapus...';
+  }
+
+  try {
+    const res = await callHrdApi('deleteCandidateFile', { candidateId, docKey }, { onUnauthorized: logout });
+    candidate.files = res.files || {};
+    if (res.updatedAt) candidate.updatedAt = res.updatedAt;
+    recordSessionActivity(candidateId, `Berkas "${docMeta?.short || docKey}" dihapus oleh Admin HRD`, 'is-warn');
+    applyFilters();
+    if (state.activeDrawerId === candidateId) refreshActiveDrawer();
+    showToast(`Berkas "${docMeta?.short || docKey}" berhasil dihapus dan dikosongkan.`, 'success', 3200);
+  } catch (err) {
+    if (triggerBtn) {
+      triggerBtn.disabled = false;
+      triggerBtn.textContent = 'Hapus';
+    }
+    showToast(`Gagal menghapus berkas: ${err.message}`, 'error', 4500);
+  }
 }
 
 async function handleCreateRevision(candidateId) {
@@ -1538,6 +1576,12 @@ function bindEvents() {
     if (docsTrigger) {
       setDrawerTab('docs');
     }
+  });
+
+  $('docsModalList').addEventListener('click', (event) => {
+    const delBtn = event.target.closest('button[data-delete-doc]');
+    if (!delBtn) return;
+    handleDeleteCandidateDoc(delBtn.dataset.id, delBtn.dataset.deleteDoc, delBtn);
   });
 
   $('drawerBtnRevision').addEventListener('click', () => {

@@ -48,6 +48,7 @@ const state = {
   blocked: false,
   docFiles: new Map(),     // docKey -> { file, mimeType }
   existingDocs: new Map(), // docKey -> { fileName, size, mimeType } (khusus mode revisi)
+  removedDocs: new Set(),  // docKey yang dihapus kandidat saat mode revisi
   saveTimer: null
 };
 
@@ -102,6 +103,7 @@ function applyExistingDocSlotUI(docKey, meta) {
   const card = $(`docCard_${docKey}`);
   const badge = $(`docBadge_${docKey}`);
   const info = $(`docInfo_${docKey}`);
+  const removeBtn = $(`docRemove_${docKey}`);
   if (card) {
     card.classList.remove('is-error');
     card.classList.add('is-uploaded');
@@ -112,8 +114,9 @@ function applyExistingDocSlotUI(docKey, meta) {
   }
   if (info) {
     const sizeText = meta?.size ? ` (${(meta.size / 1048576).toFixed(2)} MB)` : '';
-    info.textContent = `Sudah tersimpan: ${meta?.fileName || docKey}${sizeText} — pilih file baru hanya jika ingin mengganti.`;
+    info.textContent = `Sudah tersimpan: ${meta?.fileName || docKey}${sizeText} — klik ✕ untuk menghapus/kosongkan, atau pilih file baru untuk mengganti.`;
   }
+  if (removeBtn) removeBtn.hidden = false;
 }
 
 function resetDocSlotUI(docKey) {
@@ -635,6 +638,7 @@ pagesContainer.addEventListener('change', async (event) => {
   }
 
   state.docFiles.set(docKey, { file, mimeType: check.mimeType });
+  state.removedDocs.delete(docKey);
   if (card) {
     card.classList.remove('is-error');
     card.classList.add('is-uploaded');
@@ -679,7 +683,26 @@ pagesContainer.addEventListener('click', (event) => {
 
   const removeBtn = event.target.closest('button[data-doc-remove]');
   if (!removeBtn) return;
-  resetDocSlotUI(removeBtn.dataset.docRemove);
+  const docKey = removeBtn.dataset.docRemove;
+  if (state.docFiles.has(docKey)) {
+    resetDocSlotUI(docKey);
+    return;
+  }
+  if (state.existingDocs.has(docKey)) {
+    const slot = DOCUMENT_SLOTS.find((s) => s.key === docKey);
+    showConfirmDialog({
+      title: 'Hapus Berkas Tersimpan?',
+      message: `Hapus berkas "${slot?.label || docKey}" yang sudah tersimpan? Berkas akan dikosongkan setelah Anda klik Simpan & Kirim.`,
+      confirmText: 'Ya, Hapus Berkas',
+      cancelText: 'Batal',
+      tone: 'danger'
+    }).then((confirmed) => {
+      if (!confirmed) return;
+      state.existingDocs.delete(docKey);
+      state.removedDocs.add(docKey);
+      resetDocSlotUI(docKey);
+    });
+  }
 });
 
 // Help Modal & Mobile Bottom Tabs
@@ -813,7 +836,8 @@ nextBtn.addEventListener('click', async () => {
         data: serializeForm({ resolveCustomPosisi: true }),
         revisionToken: revisionToken || null,
         signature: '',
-        uploads
+        uploads,
+        removedDocs: [...state.removedDocs]
       },
       { genericErrorMessage: 'Permintaan tidak dapat diproses. Hubungi petugas rekrutmen.' }
     );
@@ -859,6 +883,7 @@ async function init() {
       const res = await callProxy('getRevision', { token: revisionToken });
       restoreForm(res.data);
       state.existingDocs.clear();
+      state.removedDocs.clear();
       if (res.existingFiles && typeof res.existingFiles === 'object') {
         for (const [docKey, meta] of Object.entries(res.existingFiles)) {
           state.existingDocs.set(docKey, meta);
