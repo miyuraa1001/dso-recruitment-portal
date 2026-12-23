@@ -32,7 +32,7 @@ const MONITORED_DOCS = [
   { key: 'akte_nikah', short: 'Nikah',    label: 'Fotocopy Akte Nikah (jika sudah menikah)',               required: false, conditionalMarried: true },
   { key: 'kk',         short: 'KK',       label: 'Fotocopy Kartu Keluarga (KK)',                           required: true },
   { key: 'npwp',       short: 'NPWP',     label: 'Fotocopy NPWP (opsional jika belum jadi)',                required: false },
-  { key: 'foto_merah', short: 'Foto 3×4', label: 'Foto Latar Merah 3×4',                                   required: true },
+  { key: 'foto_merah', short: 'Pas Foto', label: 'Pas Foto Formal (Latar Putih, Jas, Setengah Badan)',      required: true },
   { key: 'skck',       short: 'SKCK',     label: 'SKCK Aktif (opsional jika belum jadi)',                  required: false },
   { key: 'bank_saqu',  short: 'Saqu',     label: 'SS Pembukaan Rekening Bank Saqu (tampak No. Rekening)',  required: true },
   { key: 'bpjs_kes',   short: 'BPJS K',   label: 'Kartu BPJS Kesehatan (opsional)',                        required: false },
@@ -1092,7 +1092,7 @@ function buildRevisionWaMessage(candidate, revisionUrl) {
     ...(isMarried ? [{ key: 'akte_nikah', label: 'Fotocopy Akte Nikah' }] : []),
     { key: 'kk',         label: 'Fotocopy Kartu Keluarga (KK)' },
     { key: 'npwp',       label: 'Fotocopy NPWP' },
-    { key: 'foto_merah', label: 'Foto Latar Merah 3×4' },
+    { key: 'foto_merah', label: 'Pas Foto Formal (Latar Putih, Mengenakan Jas, Setengah Badan)' },
     { key: 'skck',       label: 'SKCK Aktif' },
     { key: 'bank_saqu',  label: 'SS Pembukaan Rekening Bank Saqu' }
   ];

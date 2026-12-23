@@ -833,7 +833,7 @@ nextBtn.addEventListener('click', async () => {
     $('sideBar').style.width = '100%';
     const regIdLine = submitRes?.id ? `\nID Registrasi: ${submitRes.id}` : '';
     setNotice(
-      `✓ Formulir berhasil dikirim.${regIdLine}\nTerima kasih, data dan dokumen E-PKB Anda telah tersimpan untuk proses verifikasi tim HRD Astra DSO.\n\nPengingat: Harap membawa berkas fisik (CV, Ijazah + Nilai, FC KTP, FC Akte Nikah jika menikah, FC KK, FC NPWP, Foto Latar Merah 3×4 1 lembar, Materai 10.000 2 lembar, SKCK Aktif) beserta berkas aslinya saat verifikasi HRD.`,
+      `✓ Formulir berhasil dikirim.${regIdLine}\nTerima kasih, data dan dokumen E-PKB Anda telah tersimpan untuk proses verifikasi tim HRD Astra DSO.\n\nPengingat: Harap membawa berkas fisik (CV, Ijazah + Nilai, FC KTP, FC Akte Nikah jika menikah, FC KK, FC NPWP, Pas Foto Formal latar putih mengenakan jas setengah badan, SKCK Aktif) beserta berkas aslinya saat verifikasi HRD.`,
       'success'
     );
   } catch (err) {

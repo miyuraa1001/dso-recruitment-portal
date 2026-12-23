@@ -10,7 +10,7 @@ export const DOCUMENT_SLOTS = [
   { key: 'akte_nikah', code: 'AKTE_NIKAH',           shortLabel: 'Akte Nikah', label: 'Fotocopy Akte Nikah (jika sudah menikah)',                 required: false, conditionalMarried: true, hint: 'Khusus status Menikah — boleh menyusul via revisi HRD jika belum siap' },
   { key: 'kk',         code: 'KK',                   shortLabel: 'KK',         label: 'Fotocopy Kartu Keluarga (KK)',                             required: false, hint: 'Scan PDF Kartu Keluarga lengkap (boleh menyusul jika KK sedang dalam perbaikan)' },
   { key: 'npwp',       code: 'NPWP',                 shortLabel: 'NPWP',       label: 'Fotocopy NPWP (opsional jika belum jadi)',                 required: false, hint: 'Scan PDF kartu/e-NPWP jika sudah ada (boleh kosong dulu jika belum jadi, dilengkapi via revisi HRD)' },
-  { key: 'foto_merah', code: 'FOTO_LATAR_MERAH',     shortLabel: 'Foto 3×4',   label: 'Foto Latar Merah 3×4',                                     required: false, hint: 'Pas foto terbaru latar belakang merah (PDF / JPG / PNG — boleh menyusul jika belum siap)' },
+  { key: 'foto_merah', code: 'PAS_FOTO_FORMAL',      shortLabel: 'Pas Foto',   label: 'Pas Foto Formal (Latar Putih, Jas, Setengah Badan)',        required: false, hint: 'Pas foto terbaru latar belakang putih, berpakaian formal mengenakan jas, tampak setengah badan dari atas kepala hingga pinggang (PDF / JPG / PNG — boleh menyusul)' },
   { key: 'skck',       code: 'SKCK',                 shortLabel: 'SKCK',       label: 'SKCK Aktif (opsional jika belum jadi)',                    required: false, hint: 'Scan PDF SKCK aktif jika sudah ada (boleh kosong dulu jika SKCK belum jadi, dilengkapi via revisi HRD)' },
   { key: 'bank_saqu',  code: 'SS_BANK_SAQU',         shortLabel: 'Saqu',       label: 'SS Pembukaan Rekening Bank Saqu (tampak No. Rekening)',    required: false, hint: 'Screenshot/PDF aplikasi Bank Saqu yang menampilkan Nomor Rekening & Nama Anda (boleh menyusul)' },
   { key: 'bpjs_kes',   code: 'BPJS_KESEHATAN',       shortLabel: 'BPJS K',     label: 'Kartu BPJS Kesehatan (jika ada)',                          required: false, hint: 'Opsional — unggah jika sudah memiliki kartu BPJS Kesehatan' },
@@ -23,10 +23,9 @@ export const PHYSICAL_DOCS_LIST = [
   'Fotocopy KTP',
   'Fotocopy Akte Nikah (jika sudah menikah)',
   'Fotocopy Kartu Keluarga (KK)',
-  'Fotocopy NPWP',
-  'Foto Latar Merah 3×4 = 1 Lembar',
-  'Materai 10.000 = 2 Lembar',
-  'SKCK Aktif'
+  'Fotocopy NPWP (jika sudah ada)',
+  'Pas Foto Formal (Latar Belakang Putih, Mengenakan Jas, Tampak Setengah Badan dari Atas Kepala hingga Pinggang)',
+  'SKCK Aktif (jika sudah ada)'
 ];
 
 export const REQUIRED_DOCS = DOCUMENT_SLOTS.map((d) => d.label);
@@ -73,10 +72,10 @@ export const NEXT_BUTTON_LABELS = [
 
 export const STEP_GUIDES = [
   [
-    'Scan terlebih dahulu seluruh berkas ke format PDF (penamaan: NAMA_POSISI, contoh: BUDI_SALES.pdf) sebelum mulai mengisi.',
-    'Wajib siapkan: CV, Ijazah + Nilai, KTP, Akte Nikah (jika menikah), KK, NPWP, Foto Latar Merah, SKCK Aktif, & SS Rekening Bank Saqu.',
+    'Scan terlebih dahulu berkas yang sudah siap ke format PDF/JPG/PNG sebelum mulai mengisi (berkas yang belum jadi boleh menyusul via revisi HRD).',
+    'Siapkan: CV, Ijazah + Nilai, KTP, Akte Nikah (jika menikah), KK, NPWP, Pas Foto Formal (Latar Putih, Jas, Setengah Badan), SKCK Aktif, & SS Rekening Bank Saqu.',
     'Centang opsi draft jika menggunakan perangkat pribadi.',
-    'Jangan lupa siapkan berkas fisik + berkas asli (termasuk Foto 3×4 latar merah 1 lembar & Materai 10.000 2 lembar) untuk dibawa saat verifikasi.'
+    'Jangan lupa siapkan berkas fisik + berkas asli (termasuk Pas Foto Formal latar putih mengenakan jas setengah badan) untuk dibawa saat verifikasi.'
   ],
   [
     'Isi data sesuai KTP dan dokumen resmi.',
@@ -269,14 +268,14 @@ function buildAccordionGroup(prefix, labels, fields, requiredRowIndexes = [], re
 function buildPage0Welcome() {
   const docsHtml = DOCUMENT_SLOTS.map(
     (doc) => {
-      const tagLabel = doc.required ? 'Wajib' : doc.conditionalMarried ? 'Jika Menikah' : 'Opsional';
-      const tagCls = doc.required ? '' : doc.conditionalMarried ? 'cond' : 'opt';
+      const tagLabel = doc.conditionalMarried ? 'Jika Menikah' : 'Boleh Menyusul';
+      const tagCls = doc.conditionalMarried ? 'cond' : 'opt';
       return `
-      <div class="prep-doc-item">
-        <span class="prep-box-icon" aria-hidden="true"></span>
-        <span>${doc.label}</span>
+      <label class="prep-doc-item">
+        <input type="checkbox" class="prep-check">
+        <span class="prep-doc-label">${doc.label}</span>
         <span class="prep-doc-tag ${tagCls}">${tagLabel}</span>
-      </div>
+      </label>
     `;
     }
   ).join('');
@@ -306,8 +305,8 @@ function buildPage0Welcome() {
     </div>
 
     <div class="prep-doc-box">
-      <p class="prep-doc-title">Scan PDF Siap Unggah (Format Nama: NAMA_POSISI · Maks. 5 MB/berkas)</p>
-      <p class="prep-doc-sub">Scan terlebih dahulu seluruh berkas berikut ke format PDF (JPG/PNG juga diterima) sebelum memulai pengisian:</p>
+      <p class="prep-doc-title">Checklist Persiapan Berkas Unggah (Maks. 5 MB/berkas · Bisa Dicentang)</p>
+      <p class="prep-doc-sub">Centang berkas yang sudah Anda siapkan (format PDF/JPG/PNG). Berkas yang belum jadi tetap boleh menyusul lewat link revisi HRD:</p>
       <div class="prep-doc-list">${docsHtml}</div>
     </div>
 

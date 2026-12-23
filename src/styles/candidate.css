@@ -926,11 +926,45 @@ details .fields {
 
 .prep-doc-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 9px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
   font-size: 12.5px;
   font-weight: 500;
   color: #1e293b;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.prep-doc-item:hover {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.prep-doc-item:has(.prep-check:checked) {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.prep-doc-item:has(.prep-check:checked) .prep-doc-label {
+  color: #15803d;
+  text-decoration: line-through;
+}
+
+.prep-check {
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  accent-color: #0b5ed7;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.prep-doc-label {
+  line-height: 1.4;
 }
 
 .prep-doc-tag {
